@@ -1,0 +1,115 @@
+.mobile-menu-drawer__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  background: rgba(0, 0, 0, 0.68);
+}
+
+.mobile-menu-drawer__panel {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 51.4390625vw;
+  height: 61.5325520833vw;
+  padding: 0;
+  border: 0;
+  outline: calc(100vw / 375) solid rgba(255, 255, 255, 0.82);
+  background: rgb(18, 18, 18);
+  box-shadow: 0 6.4vw 12.8vw rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+  animation: mobile-menu-drawer-enter 0.22s ease;
+}
+
+.mobile-menu-drawer__close {
+  display: block;
+  position: fixed;
+  top: calc(8vw - 16px);
+  right: calc(8vw - 16px);
+  width: calc(32 * 100vw / 375);
+  height: calc(32 * 100vw / 375);
+  z-index: 3;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mobile-menu-drawer__close::before,
+.mobile-menu-drawer__close::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(22 * 100vw / 375);
+  height: calc(2 * 100vw / 375);
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 calc(0.75 * 100vw / 375) calc(2 * 100vw / 375) rgba(0, 0, 0, 0.45);
+}
+
+.mobile-menu-drawer__close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mobile-menu-drawer__close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.mobile-menu-drawer__close-line {
+  display: none;
+}
+
+.mobile-menu-drawer__nav {
+  position: absolute;
+  inset: 0;
+}
+
+.mobile-menu-drawer__item {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Geologica, sans-serif;
+  font-size: 3.4666666667vw;
+  font-weight: 300;
+  line-height: 4.1424533333vw;
+  text-align: left;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.mobile-menu-drawer__item:nth-child(1) {
+  left: 5.7005208333vw;
+  top: 20.2380859375vw;
+  width: 10.8135416667vw;
+}
+
+.mobile-menu-drawer__item:nth-child(2) {
+  left: 5.7177083333vw;
+  top: 29.716796875vw;
+  width: 25.0729166667vw;
+}
+
+.mobile-menu-drawer__item:nth-child(3) {
+  left: 5.7177083333vw;
+  top: 39.3861328125vw;
+  width: 20.103125vw;
+}
+
+@keyframes mobile-menu-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(3.7333333333vw, -2.1333333333vw, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}

@@ -1,0 +1,151 @@
+.figma-root[data-figma-mode="mobile"] .figma-vec-mobile {
+  display: none !important;
+}
+
+.figma-root[data-figma-mode="mobile"] .figma-vec-desktop {
+  display: block !important;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-716-380,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-group_25-716-396,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-menu-716-339,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-group_40-718-511,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-vector_36-716-386,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-group_26-716-399,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about--_-716-379,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about--_-_-_-_-_-_-_-_-_-_-_-_-_-_-716-410,
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-vector_35-716-378 {
+  display: none !important;
+}
+
+.figma-root.figma-about-root[data-figma-mode="mobile"] .node-about-vector_5-337-238 {
+  display: block !important;
+}
+
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_28-221-906,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main--_-221-949,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main--_-221-941,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-photo_2026-04-10_12-04-50_1-221-865,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-menu-221-888,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_39-221-989,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-vector_10-221-947,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_32-221-931,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_33-221-815,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_31-221-922,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-frame_31-221-881,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-frame_33-221-885,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-frame_32-221-883,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_29-221-870,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_34-221-822,
+.figma-root.figma-and-root[data-figma-mode="mobile"] .node-main-group_30-221-914 {
+  display: none !important;
+}
+
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-_-850-746,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-850-1041,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-850-758,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-40000-850-1085,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-850-744,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-_-850-751,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-850-729,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-1073,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-40000-850-1045,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-192-_-0-5-850-1081,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-181-5_-_-0-5-850-1080,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-subtract-850-803,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-850-1044,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-850-737,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-177-8-850-1076,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-850-1075,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-1074,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-1072,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-menu-850-728,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-745,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_--320-850-825,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-215-9-220-7-850-1077,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-767,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-1070,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-250-850-1084,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-850-1062,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-850-794,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-850-849,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-group_25-850-1101,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-850-1048,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-_-_-_-_-_-_-_-_-_-850-731,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-1_-850-821,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-850-824,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-1_-850-823,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-group_26-850-830,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment--_-_-_-_-_-_-_215-9_220-7_-_-_-_-_2-850-1068,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-205_-1-850-1079 {
+  display: none !important;
+}
+
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-vector_59-850-1319,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-vector_39-850-1302,
+.figma-root.figma-equipment-root[data-figma-mode="mobile"] .node-equipment-vector_61-850-1325 {
+  display: block !important;
+}
+
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_189-681-2337,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-681-2382,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_188-681-2336,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-c-_-_-_-_-_-_-_-_-681-2385,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-menu-677-2270,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_184-677-2288,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_191-681-2366,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_192-681-2367,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_190-681-2363,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services--_-_-_-681-2386,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_187-681-2335,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_185-677-2291,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_183-677-2285,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_186-681-2332,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services--_-_-_-_-_-681-2387,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-rectangle_193-681-2368,
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-vector_8-681-2321 {
+  display: none !important;
+}
+
+.figma-root.figma-home-root[data-figma-mode="mobile"] .node-services-vector_11-296-1054 {
+  display: block !important;
+}
+
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide9--_-_-_-_-_-880-1242,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-rectangle_189-880-1304,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-vector_10-880-1329,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide2-rectangle_185-880-1303,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-880-1330,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-_-_-_-_-_-_-_-_-_-_-_178_-_-_-_-_-_-_-_-880-1332,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-vector_8-880-1267,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-rectangle_188-880-1302,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-rectangle_186-880-1294,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide9--_-_-_-880-1241,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-vector_9-880-1328,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-880-1334,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-rectangle_190-880-1333,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-880-1341,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-rectangle_192-880-1337,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide1-menu-880-1274,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide9-880-1237,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-880-1340,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide2-rectangle_184-880-1301,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-880-1339,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-rectangle_187-880-1300,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-_-_-_-_-_-_-880-1344,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-_---_-_-_-_-_-_-_-_-_-880-1343,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-_-_-_-_-_-_-_40_000_-880-1342,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8--_-_-_-_-_-_-880-1335,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-880-1331,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide2-rectangle_183-880-1299,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-rectangle_193-880-1338,
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide8-rectangle_191-880-1336 {
+  display: none !important;
+}
+
+.figma-root.figma-services-root[data-figma-mode="mobile"] .node-services-slide5-vector_9-880-1084 {
+  display: block !important;
+}

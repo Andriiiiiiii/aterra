@@ -1,0 +1,189 @@
+/* SiteHeader — shared navigation component */
+/* Uses --figma-scale and --figma-base-width inherited from the parent scene root */
+
+.figma-siteheader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  pointer-events: none; /* children opt-in below */
+  background: transparent;
+  transition: background 0.35s ease, backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease;
+}
+
+.figma-siteheader.scrolled {
+  background: rgba(12, 12, 12, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Desktop header height container */
+.figma-root[data-figma-mode="desktop"] .figma-siteheader {
+  height: calc(93 * var(--figma-scale));
+}
+/* Mobile header height container */
+.figma-root[data-figma-mode="mobile"] .figma-siteheader {
+  height: calc(60 * var(--figma-scale));
+}
+
+/* ── Logo ── */
+.figma-siteheader .sh-logo {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.figma-root[data-figma-mode="desktop"] .figma-siteheader .sh-logo {
+  left: calc(120 * var(--figma-scale));
+  top: calc(32 * var(--figma-scale));
+  width: calc(137.27 * var(--figma-scale));
+  height: calc(34 * var(--figma-scale));
+}
+.figma-root[data-figma-mode="mobile"] .figma-siteheader .sh-logo {
+  left: calc(20 * var(--figma-scale));
+  top: calc(19 * var(--figma-scale));
+  width: calc(92 * var(--figma-scale));
+  height: calc(22.8 * var(--figma-scale));
+}
+
+/* ── Nav group ── */
+.figma-siteheader .sh-nav {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  pointer-events: auto;
+}
+.figma-root[data-figma-mode="desktop"] .figma-siteheader .sh-nav {
+  left: calc(504 * var(--figma-scale));
+  top: calc(38 * var(--figma-scale));
+  width: calc(433 * var(--figma-scale));
+  height: calc(17 * var(--figma-scale));
+}
+.figma-root[data-figma-mode="mobile"] .figma-siteheader .sh-nav {
+  display: none;
+}
+
+/* Nav buttons */
+.figma-siteheader .sh-nav-btn {
+  position: absolute;
+  top: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: Geologica, sans-serif;
+  font-weight: 300;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.figma-root[data-figma-mode="desktop"] .figma-siteheader .sh-nav-btn {
+  font-size: calc(14 * var(--figma-scale));
+  line-height: calc(16.73 * var(--figma-scale));
+}
+/* Услуги */
+.figma-siteheader .sh-nav-btn:nth-child(1) {
+  left: 0;
+}
+/* Оборудование */
+.figma-siteheader .sh-nav-btn:nth-child(2) {
+  left: calc(146 * var(--figma-scale));
+}
+/* О компании */
+.figma-siteheader .sh-nav-btn:nth-child(3) {
+  left: calc(349 * var(--figma-scale));
+}
+
+/* ── Связаться button ── */
+.figma-siteheader .sh-contact {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(246, 129, 13);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.figma-root[data-figma-mode="desktop"] .figma-siteheader .sh-contact {
+  left: calc(1191 * var(--figma-scale));
+  top: calc(28 * var(--figma-scale));
+  width: calc(129 * var(--figma-scale));
+  height: calc(37 * var(--figma-scale));
+  padding: calc(10 * var(--figma-scale)) calc(30 * var(--figma-scale));
+}
+.figma-root[data-figma-mode="mobile"] .figma-siteheader .sh-contact {
+  left: calc(211 * var(--figma-scale));
+  top: calc(15 * var(--figma-scale));
+  width: calc(104 * var(--figma-scale));
+  height: calc(30 * var(--figma-scale));
+  padding: calc(7 * var(--figma-scale)) calc(20 * var(--figma-scale));
+}
+
+.figma-siteheader .sh-contact-text {
+  font-family: Geologica, sans-serif;
+  font-weight: 300;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.figma-root[data-figma-mode="desktop"] .figma-siteheader .sh-contact-text {
+  font-size: calc(14 * var(--figma-scale));
+  min-height: calc(17 * var(--figma-scale));
+}
+.figma-root[data-figma-mode="mobile"] .figma-siteheader .sh-contact-text {
+  font-size: calc(13 * var(--figma-scale));
+  min-height: calc(16 * var(--figma-scale));
+}
+
+/* ── Hamburger menu ── */
+.sh-menu {
+  display: block;
+  position: fixed;
+  top: calc(8vw - 16px);
+  right: calc(8vw - 16px);
+  width: calc(32 * 100vw / 375);
+  height: calc(32 * 100vw / 375);
+  z-index: 2147483647;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  transform: translateZ(0);
+  isolation: isolate;
+}
+
+.sh-menu--floating {
+  display: block !important;
+}
+
+.sh-menu-line {
+  display: block;
+  position: absolute;
+  left: 50%;
+  width: calc(22 * 100vw / 375);
+  height: calc(2 * 100vw / 375);
+  border: 0;
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 calc(0.75 * 100vw / 375) calc(2 * 100vw / 375) rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.sh-menu-line:nth-child(1) {
+  top: calc(8 * 100vw / 375);
+}
+
+.sh-menu-line:nth-child(2) {
+  top: calc(14.5 * 100vw / 375);
+}
+
+.sh-menu-line:nth-child(3) {
+  top: calc(21 * 100vw / 375);
+}

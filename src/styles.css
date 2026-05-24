@@ -1,0 +1,100 @@
+﻿:root {
+  color: #1d1b18;
+  background: rgb(37, 37, 37);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  width: 100%;
+}
+
+html {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  background: rgb(37, 37, 37);
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  background: rgb(37, 37, 37);
+}
+
+.figma-page {
+  min-height: 100vh;
+  width: 100%;
+  display: block;
+  background: rgb(37, 37, 37);
+}
+
+.figma-mobile-page {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.figma-node {
+  box-sizing: border-box;
+}
+
+.figma-hero-divider {
+  position: absolute;
+  left: 0;
+  width: calc(var(--figma-base-width) * var(--figma-scale));
+  height: calc(var(--figma-base-width) * 68 * var(--figma-scale) / 1440);
+  background-image: url("/lomanaya.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.figma-nav-link {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+}
+
+/* Responsive vector images: show desktop img in desktop mode, mobile img in mobile mode */
+.figma-root[data-figma-mode="desktop"] .figma-vec-mobile {
+  display: none;
+}
+.figma-root[data-figma-mode="desktop"] .figma-vec-desktop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.figma-root[data-figma-mode="mobile"] .figma-vec-desktop {
+  display: none;
+}
+.figma-root[data-figma-mode="mobile"] .figma-vec-mobile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

@@ -1,0 +1,99 @@
+/* ─── TeamMemberCard ─────────────────────────────────────────────────────────
+ * All sizing is driven by --figma-scale so the card scales with the scene.
+ * Desktop card: 387 × 300 figma units
+ * Mobile  card: 278 × 216 figma units
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+.team-member-card {
+  box-sizing: border-box;
+  position: absolute; /* keeps compatibility with carousel absolute-positioned track */
+  width: calc(387 * var(--figma-scale));
+  height: calc(300 * var(--figma-scale));
+  overflow: hidden;
+}
+
+/* ── photo background is supplied via the existing figma CSS class (e.g.
+   .node-about-rectangle_154-337-190). No extra rules needed here. ── */
+
+/* Text gradient background */
+.team-member-card__text-bg {
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: calc(213 * var(--figma-scale));
+  width: calc(387 * var(--figma-scale));
+  height: calc(87 * var(--figma-scale));
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Name */
+.team-member-card__name {
+  box-sizing: border-box;
+  position: absolute;
+  left: calc(40 * var(--figma-scale));
+  top: calc(246 * var(--figma-scale));
+  width: calc(307 * var(--figma-scale));
+  min-height: calc(29 * var(--figma-scale));
+  font-family: Oswald;
+  font-size: calc(24 * var(--figma-scale));
+  font-weight: 700;
+  line-height: calc(28.6785 * var(--figma-scale));
+  text-align: left;
+  text-transform: uppercase;
+  white-space: pre-wrap;
+  margin: 0;
+  color: rgb(255, 255, 255);
+  z-index: 2;
+}
+
+/* Role / job title */
+.team-member-card__role {
+  box-sizing: border-box;
+  position: absolute;
+  left: calc(40 * var(--figma-scale));
+  top: calc(272 * var(--figma-scale));
+  width: calc(307 * var(--figma-scale));
+  min-height: calc(17 * var(--figma-scale));
+  font-family: Geologica;
+  font-size: calc(14 * var(--figma-scale));
+  font-weight: 300;
+  line-height: calc(16.7291 * var(--figma-scale));
+  text-align: left;
+  white-space: nowrap;
+  margin: 0;
+  color: rgb(255, 255, 255);
+  z-index: 2;
+}
+
+/* ── Mobile overrides (figma mobile-base-width = 375) ── */
+.figma-root[data-figma-mode="mobile"] .team-member-card {
+  width: calc(278 * var(--figma-scale));
+  height: calc(216 * var(--figma-scale));
+}
+
+.figma-root[data-figma-mode="mobile"] .team-member-card__text-bg {
+  display: block;
+  top: calc(153 * var(--figma-scale));
+  width: calc(278 * var(--figma-scale));
+  height: calc(63 * var(--figma-scale));
+  object-fit: fill;
+}
+
+.figma-root[data-figma-mode="mobile"] .team-member-card__name {
+  left: calc(29 * var(--figma-scale));
+  top: calc(177 * var(--figma-scale));
+  font-size: calc(16 * var(--figma-scale));
+  line-height: calc(19.119 * var(--figma-scale));
+  width: calc(220 * var(--figma-scale));
+}
+
+.figma-root[data-figma-mode="mobile"] .team-member-card__role {
+  left: calc(29 * var(--figma-scale));
+  top: calc(196 * var(--figma-scale));
+  font-size: calc(13 * var(--figma-scale));
+  line-height: calc(15.5342 * var(--figma-scale));
+  width: calc(220 * var(--figma-scale));
+}

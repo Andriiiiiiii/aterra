@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.production
+.deploy-venv/
+cms-data/
+*.log
+.tmp_*.py
+*:Zone.Identifier

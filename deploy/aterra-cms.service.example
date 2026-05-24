@@ -1,0 +1,16 @@
+[Unit]
+Description=Aterra CMS API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aterra-cms-server
+EnvironmentFile=/etc/aterra-cms.env
+ExecStart=/usr/bin/node /opt/aterra-cms-server/index.js
+Restart=always
+RestartSec=3
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
