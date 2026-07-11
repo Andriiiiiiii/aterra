@@ -6,14 +6,26 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "optimize:assets": "node scripts/optimize-static-assets.cjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "test:cms": "node scripts/test-cms-content.mjs",
+    "test:cms:e2e": "node scripts/test-cms-e2e.mjs",
+    "test:server": "npm --prefix server test",
+    "test": "npm run test:cms && npm run test:server",
+    "audit:release": "npm audit --omit=dev && npm --prefix server audit --omit=dev",
+    "release:check": "npm run test && npm run build && npm run verify:release && npm run audit:release"
+  },
+  "engines": {
+    "node": ">=20.19"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.20"
+    "@vitejs/plugin-react": "^6.0.3",
+    "playwright": "^1.61.1",
+    "vite": "^8.1.4"
   }
 }

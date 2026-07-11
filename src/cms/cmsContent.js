@@ -1,74 +1,50 @@
+import { DEFAULT_SERVICE_ACTION_LINK, normalizeActionLink } from "../actionLinks.js";
+
 export const CMS_STORAGE_KEY = "aterra-cms-content-v1";
+export const CMS_SCHEMA_VERSION = 2;
 export const EQUIPMENT_DISPLAY_MODE_STATIC = "static";
 export const EQUIPMENT_DISPLAY_MODE_CAROUSEL = "carousel";
+export const CMS_COLLECTION_LIMITS = {
+  services: 50,
+  vacancies: 100,
+  partners: 100,
+  teamMembers: 100,
+  certificates: 100,
+};
 
 export const DEFAULT_CONTACTS = {
   phone: "+79999999999",
   email: "email@mail.ru",
   telegram: "@tg12345",
   address: "ул. Такая-то, д. 12",
+  longitude: 72.6,
+  latitude: 61.1,
 };
 
 const DEFAULT_HOME_SERVICE_IMAGE_SETS = [
   [
-    {
-      desktopSrc: "/generated-assets/named/services/Rectangle_116.jpg",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide4/Rectangle_116.jpg",
-    },
-    {
-      desktopSrc: "/generated-assets/named/services/Rectangle_117.png",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide4/Rectangle_117.png",
-    },
-    {
-      desktopSrc: "/generated-assets/named/services/Rectangle_118.jpg",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide4/Rectangle_118.jpg",
-    },
+    { src: "/generated-assets/optimized/services-equipment-side.webp" },
+    { src: "/generated-assets/optimized/shared-equipment-frame.webp" },
+    { src: "/generated-assets/optimized/shared-equipment-side.webp" },
   ],
   [
-    {
-      desktopSrc: "/generated-assets/named/services/photo_2026-04-10_12-04-50-Photoroom_1.png",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide7/photo_2026-04-10_12-04-50-Photoroom_1.png",
-    },
-    {
-      desktopSrc: "/generated-assets/named/services/photo_2026-04-10_12-04-50-Photoroom_1.png",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide7/photo_2026-04-10_12-04-50-Photoroom_1.png",
-    },
-    {
-      desktopSrc: "/generated-assets/named/services/photo_2026-04-10_12-04-50-Photoroom_1.png",
-      mobileSrc: "/generated-assets/named/services_v2_mobile/slide7/photo_2026-04-10_12-04-50-Photoroom_1.png",
-    },
+    { src: "/generated-assets/optimized/project-equipment.webp" },
+    { src: "/generated-assets/optimized/project-equipment.webp" },
+    { src: "/generated-assets/optimized/project-equipment.webp" },
   ],
   [
-    {
-      desktopSrc: "/generated-assets/services-1.png",
-      mobileSrc: "/generated-assets/services-1.png",
-    },
-    {
-      desktopSrc: "/generated-assets/services-2.png",
-      mobileSrc: "/generated-assets/services-2.png",
-    },
-    {
-      desktopSrc: "/generated-assets/services-3.png",
-      mobileSrc: "/generated-assets/services-3.png",
-    },
+    { src: "/generated-assets/services-1.png" },
+    { src: "/generated-assets/services-2.png" },
+    { src: "/generated-assets/services-3.png" },
   ],
 ];
 
 const DEFAULT_SERVICE_IMAGE_SET = DEFAULT_HOME_SERVICE_IMAGE_SETS[0];
 
-export const DEFAULT_SERVICE_RESULT_IMAGE_SETS = [
-  {
-    desktopSrc: "/generated-assets/vectors/340_359.webp",
-    mobileSrc: "/generated-assets/vectors/681_2388.webp",
-  },
-  {
-    desktopSrc: "/generated-assets/vectors/340_359.webp",
-    mobileSrc: "/generated-assets/named/services_v2_mobile/slide6/Subtract.webp",
-  },
-  {
-    desktopSrc: "/generated-assets/vectors/340_359.webp",
-    mobileSrc: "/generated-assets/named/services_v2_mobile/slide9/Subtract.webp",
-  },
+export const DEFAULT_SERVICE_RESULT_IMAGES = [
+  "/generated-assets/vectors/340_359.webp",
+  "/generated-assets/vectors/340_359.webp",
+  "/generated-assets/vectors/340_359.webp",
 ];
 
 const DEFAULT_PARTNER_PATHS = [
@@ -81,6 +57,12 @@ const DEFAULT_PARTNER_PATHS = [
   "/generated-assets/partners/partn7.png",
 ];
 
+const DEFAULT_PROJECT_IMAGE_SRCS = [
+  "/generated-assets/named/main/Rectangle_120.webp",
+  "/generated-assets/named/main/Rectangle_121.webp",
+  "/generated-assets/named/main/Rectangle_121.webp",
+];
+
 let idCounter = 0;
 
 function createId(prefix) {
@@ -90,6 +72,39 @@ function createId(prefix) {
 
 function ensureString(value, fallback = "") {
   return typeof value === "string" ? value : fallback;
+}
+
+function normalizeImageSource(value) {
+  const src = ensureString(value);
+  if (!src || src.startsWith("/cms-uploads/")) return src;
+  if (src.endsWith("photo_2026-04-10_12-04-50-Photoroom_1.png")) {
+    return "/generated-assets/optimized/project-equipment.webp";
+  }
+  if (src.endsWith("Rectangle_127.png")) {
+    return "/generated-assets/optimized/contacts-background.webp";
+  }
+  if (src.endsWith("Rectangle_117.png") || src.endsWith("Rectangle_180.png")) {
+    return "/generated-assets/optimized/shared-equipment-frame.webp";
+  }
+  if (src.endsWith("Rectangle_118.jpg") || src.endsWith("Rectangle_177.jpg")) {
+    return "/generated-assets/optimized/shared-equipment-side.webp";
+  }
+  if (src.includes("/named/equipment") && src.endsWith("photo_2026-04-10_12-04-50_1.webp")) {
+    return "/generated-assets/optimized/equipment-hero.webp";
+  }
+  if (src.includes("/named/services") && src.endsWith("photo_2026-04-10_12-04-50_1.jpg")) {
+    return "/generated-assets/optimized/services-hero.webp";
+  }
+  if (src.includes("/named/services") && src.endsWith("Rectangle_116.jpg")) {
+    return "/generated-assets/optimized/services-equipment-side.webp";
+  }
+  if (src.endsWith("земля-8_1.png")) {
+    return "/generated-assets/optimized/earth-mask.webp";
+  }
+  if (src === "/generated-assets/vectors/1_868.png") {
+    return "/generated-assets/optimized/mobile-group-29.webp";
+  }
+  return src;
 }
 
 function formatPersonName({ lastName = "", firstName = "", middleName = "" } = {}) {
@@ -127,36 +142,38 @@ function createResultItem(title = "", description = "") {
 }
 
 function getEquipmentImageSrc(image = {}) {
-  return ensureString(image.src || image.desktopSrc || image.mobileSrc);
+  const directSrc = ensureString(image.src);
+  const desktopSrc = ensureString(image.desktopSrc);
+  const mobileSrc = ensureString(image.mobileSrc || image.mobile);
+  if (directSrc) return normalizeImageSource(directSrc);
+  if (desktopSrc === mobileSrc) return normalizeImageSource(desktopSrc);
+  if (isCmsUpload(mobileSrc) && !isCmsUpload(desktopSrc)) return mobileSrc;
+  if (isCmsUpload(desktopSrc)) return desktopSrc;
+  return normalizeImageSource(desktopSrc || mobileSrc);
 }
 
-export function getServiceResultImageSet(service = {}, variant = "desktop") {
+function isCmsUpload(src) {
+  return ensureString(src).startsWith("/cms-uploads/");
+}
+
+export function getServiceResultImageSrc(service = {}) {
   const resultImage = service?.resultImage || {};
   const legacySrc = ensureString(service?.resultImageSrc);
-  const desktopSrc = ensureString(resultImage.desktopSrc || resultImage.src || legacySrc);
-  const mobileSrc = ensureString(resultImage.mobileSrc || resultImage.src || legacySrc);
+  const directSrc = ensureString(resultImage.src || legacySrc);
+  const desktopSrc = ensureString(resultImage.desktopSrc);
+  const mobileSrc = ensureString(resultImage.mobileSrc || resultImage.mobile);
 
-  return variant === "mobile" ? mobileSrc : desktopSrc;
+  if (directSrc) return normalizeImageSource(directSrc);
+  if (desktopSrc === mobileSrc) return normalizeImageSource(desktopSrc);
+  if (isCmsUpload(mobileSrc) && !isCmsUpload(desktopSrc)) return mobileSrc;
+  if (isCmsUpload(desktopSrc)) return desktopSrc;
+  return normalizeImageSource(desktopSrc || mobileSrc);
 }
 
-function createResultImage(desktopSrc = "", mobileSrc = "") {
-  const normalizedDesktopSrc = ensureString(desktopSrc);
-  const normalizedMobileSrc = ensureString(mobileSrc);
-
-  return {
-    desktopSrc: normalizedDesktopSrc,
-    mobileSrc: normalizedMobileSrc,
-  };
-}
-
-function normalizeResultImage(resultImage, legacySrc = "", fallback = {}) {
-  const legacyImageSrc = ensureString(legacySrc);
-  const fallbackDesktopSrc = ensureString(fallback.desktopSrc);
-  const fallbackMobileSrc = ensureString(fallback.mobileSrc);
-  const desktopSrc = ensureString(resultImage?.desktopSrc || resultImage?.src || legacyImageSrc || fallbackDesktopSrc);
-  const mobileSrc = ensureString(resultImage?.mobileSrc || resultImage?.mobile || fallbackMobileSrc || legacyImageSrc);
-
-  return createResultImage(desktopSrc, mobileSrc);
+function normalizeResultImageSrc(service, fallbackSrc = "") {
+  const hasConfiguredImage = Object.prototype.hasOwnProperty.call(service || {}, "resultImageSrc")
+    || Object.prototype.hasOwnProperty.call(service || {}, "resultImage");
+  return hasConfiguredImage ? getServiceResultImageSrc(service) : ensureString(fallbackSrc);
 }
 
 function createEquipmentImage(src = "", mobileSrc = "", id = createId("equipment-image")) {
@@ -164,8 +181,6 @@ function createEquipmentImage(src = "", mobileSrc = "", id = createId("equipment
   return {
     id,
     src: unifiedSrc,
-    desktopSrc: unifiedSrc,
-    mobileSrc: unifiedSrc,
   };
 }
 
@@ -191,11 +206,10 @@ export function createService() {
       createResultItem("Результат 2", "Опишите второй результат."),
       createResultItem("Результат 3", "Опишите третий результат."),
     ],
-    resultImage: createResultImage(),
     resultImageSrc: "",
     toolsDescription: "Добавьте описание инструментов и оборудования.",
     toolsButtonLabel: "Подробнее",
-    toolsLink: "",
+    toolsLink: DEFAULT_SERVICE_ACTION_LINK,
     equipmentDisplayMode: EQUIPMENT_DISPLAY_MODE_CAROUSEL,
     equipmentImages: DEFAULT_SERVICE_IMAGE_SET.map((image) => (
       createEquipmentImage(getEquipmentImageSrc(image))
@@ -247,20 +261,24 @@ export function createCertificate() {
     title: "Новый сертификат",
     className: "figma-node",
     imageSrc: "",
+    description: "",
+    downloadSrc: "",
   };
 }
 
-function createProject(title, summary, story, equipment) {
+function createProject(title, summary, story, equipment, imageSrc = "") {
   return {
     id: createId("project"),
     title,
     summary,
     story,
     equipment,
+    imageSrc,
   };
 }
 
 export const DEFAULT_CMS_CONTENT = {
+  schemaVersion: CMS_SCHEMA_VERSION,
   services: [
     {
       id: "service-frac-flowback",
@@ -277,13 +295,10 @@ export const DEFAULT_CMS_CONTENT = {
         createResultItem("Исключение рисков", "Исключены риски для персонала и экологии."),
         createResultItem("Отчет", "Получен документированный отчет для закрытия этапа работ."),
       ],
-      resultImage: createResultImage(
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[0].desktopSrc,
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[0].mobileSrc,
-      ),
+      resultImageSrc: DEFAULT_SERVICE_RESULT_IMAGES[0],
       toolsDescription: "Работы выполняются с помощью нашего специализированного комплекса для разрядки.",
       toolsButtonLabel: "Подробнее",
-      toolsLink: "",
+      toolsLink: DEFAULT_SERVICE_ACTION_LINK,
       equipmentDisplayMode: EQUIPMENT_DISPLAY_MODE_CAROUSEL,
       equipmentImages: cloneEquipmentImageSet(DEFAULT_HOME_SERVICE_IMAGE_SETS[0], "equipment-frac"),
     },
@@ -302,13 +317,10 @@ export const DEFAULT_CMS_CONTENT = {
         createResultItem("Точность", "Высокая точность выполнения работ."),
         createResultItem("Минимизация", "Минимизация механического воздействия на эксплуатационную колонну."),
       ],
-      resultImage: createResultImage(
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[1].desktopSrc,
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[1].mobileSrc,
-      ),
+      resultImageSrc: DEFAULT_SERVICE_RESULT_IMAGES[1],
       toolsDescription: "В работе используется комплекс оборудования ВСП Logan и технология КФРГ.",
       toolsButtonLabel: "Подробнее",
-      toolsLink: "",
+      toolsLink: DEFAULT_SERVICE_ACTION_LINK,
       equipmentDisplayMode: EQUIPMENT_DISPLAY_MODE_STATIC,
       equipmentImages: cloneEquipmentImageSet(DEFAULT_HOME_SERVICE_IMAGE_SETS[1], "equipment-top-drive"),
     },
@@ -327,13 +339,10 @@ export const DEFAULT_CMS_CONTENT = {
         createResultItem("Точность", "Обеспечение проектной глубины установки колонны."),
         createResultItem("Оптимизация", "Повышение качества последующего цементирования."),
       ],
-      resultImage: createResultImage(
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[2].desktopSrc,
-        DEFAULT_SERVICE_RESULT_IMAGE_SETS[2].mobileSrc,
-      ),
+      resultImageSrc: DEFAULT_SERVICE_RESULT_IMAGES[2],
       toolsDescription: "В основе услуги лежит комплекс оборудования для крепления скважин.",
       toolsButtonLabel: "Подробнее",
-      toolsLink: "",
+      toolsLink: DEFAULT_SERVICE_ACTION_LINK,
       equipmentDisplayMode: EQUIPMENT_DISPLAY_MODE_CAROUSEL,
       equipmentImages: cloneEquipmentImageSet(DEFAULT_HOME_SERVICE_IMAGE_SETS[2], "equipment-casing"),
     },
@@ -371,18 +380,21 @@ export const DEFAULT_CMS_CONTENT = {
       "Описание, подробнее раскрывающее заголовок.",
       "Текст о поставленных задачах проекта, упоминание заказчика, рассказ о перспективах.",
       "Информация об оборудовании, использующемся на проекте, расклад по затраченному времени и стадиях готовности.",
+      DEFAULT_PROJECT_IMAGE_SRCS[0],
     ),
     createProject(
       "Проект 2",
       "Описание, подробнее раскрывающее заголовок.",
       "Текст о поставленных задачах проекта, упоминание заказчика, рассказ о перспективах.",
       "Информация об оборудовании, использующемся на проекте, расклад по затраченному времени и стадиях готовности.",
+      DEFAULT_PROJECT_IMAGE_SRCS[1],
     ),
     createProject(
       "Проект 3",
       "Описание, подробнее раскрывающее заголовок.",
       "Текст о поставленных задачах проекта, упоминание заказчика, рассказ о перспективах.",
       "Информация об оборудовании, использующемся на проекте, расклад по затраченному времени и стадиях готовности.",
+      DEFAULT_PROJECT_IMAGE_SRCS[2],
     ),
   ],
   partners: DEFAULT_PARTNER_PATHS.map((imageSrc, index) => ({
@@ -431,13 +443,13 @@ function normalizeResultItem(item, index) {
 
 function normalizeEquipmentImage(item, index) {
   const fallbackImage = DEFAULT_SERVICE_IMAGE_SET[index % DEFAULT_SERVICE_IMAGE_SET.length];
-  const src = getEquipmentImageSrc(item) || getEquipmentImageSrc(fallbackImage);
+  const src = item && typeof item === "object"
+    ? getEquipmentImageSrc(item)
+    : getEquipmentImageSrc(fallbackImage);
 
   return {
     id: ensureString(item?.id, createId(`equipment-image-${index + 1}`)),
     src,
-    desktopSrc: src,
-    mobileSrc: src,
   };
 }
 
@@ -475,10 +487,9 @@ function normalizeService(service, index = 0) {
     return normalizeEquipmentImage(current, index);
   });
 
-  const resultImage = normalizeResultImage(
-    service?.resultImage,
-    service?.resultImageSrc,
-    DEFAULT_SERVICE_RESULT_IMAGE_SETS[index % DEFAULT_SERVICE_RESULT_IMAGE_SETS.length],
+  const resultImageSrc = normalizeResultImageSrc(
+    service,
+    DEFAULT_SERVICE_RESULT_IMAGES[index % DEFAULT_SERVICE_RESULT_IMAGES.length],
   );
 
   return {
@@ -488,11 +499,10 @@ function normalizeService(service, index = 0) {
     goal: ensureString(service?.goal),
     approach,
     results,
-    resultImage,
-    resultImageSrc: resultImage.desktopSrc,
+    resultImageSrc,
     toolsDescription: ensureString(service?.toolsDescription),
-    toolsButtonLabel: ensureString(service?.toolsButtonLabel, "Подробнее"),
-    toolsLink: ensureString(service?.toolsLink),
+    toolsButtonLabel: ensureString(service?.toolsButtonLabel).trim() || "Подробнее",
+    toolsLink: normalizeActionLink(service?.toolsLink, DEFAULT_SERVICE_ACTION_LINK),
     equipmentDisplayMode: normalizeEquipmentDisplayMode(service),
     equipmentImages,
   };
@@ -509,8 +519,8 @@ function normalizeVacancy(vacancy) {
     title: ensureString(vacancy?.title, "новая вакансия"),
     requirements,
     details: ensureString(vacancy?.details),
-    applyLabel: ensureString(vacancy?.applyLabel, "Отправить резюме"),
-    applyLink: ensureString(vacancy?.applyLink, "mailto:email@mail.ru"),
+    applyLabel: ensureString(vacancy?.applyLabel).trim() || "Отправить резюме",
+    applyLink: normalizeActionLink(vacancy?.applyLink, "mailto:email@mail.ru"),
   };
 }
 
@@ -521,6 +531,9 @@ function normalizeProject(project, fallbackProject) {
     summary: ensureString(project?.summary, ensureString(fallbackProject?.summary)),
     story: ensureString(project?.story, ensureString(fallbackProject?.story)),
     equipment: ensureString(project?.equipment, ensureString(fallbackProject?.equipment)),
+    imageSrc: normalizeImageSource(
+      ensureString(project?.imageSrc, ensureString(fallbackProject?.imageSrc)),
+    ),
   };
 }
 
@@ -528,9 +541,9 @@ function normalizePartner(partner, index) {
   return {
     id: ensureString(partner?.id, createId("partner")),
     name: ensureString(partner?.name, `Партнер ${index + 1}`),
-    imageSrc: ensureString(partner?.imageSrc, DEFAULT_PARTNER_PATHS[index % DEFAULT_PARTNER_PATHS.length]),
-    width: ensureNumber(partner?.width, index === 0 ? 335.0004 : 226.8662),
-    height: ensureNumber(partner?.height, 67.9604),
+    imageSrc: normalizeImageSource(ensureString(partner?.imageSrc)),
+    width: Math.min(5000, Math.max(1, ensureNumber(partner?.width, index === 0 ? 335.0004 : 226.8662))),
+    height: Math.min(5000, Math.max(1, ensureNumber(partner?.height, 67.9604))),
   };
 }
 
@@ -541,6 +554,8 @@ function normalizeContacts(contacts) {
     email: ensureString(contacts?.email, d.email),
     telegram: ensureString(contacts?.telegram, d.telegram),
     address: ensureString(contacts?.address, d.address),
+    longitude: ensureNumber(contacts?.longitude, d.longitude),
+    latitude: ensureNumber(contacts?.latitude, d.latitude),
   };
 }
 
@@ -559,26 +574,32 @@ function normalizeTeamMember(member, index) {
     name: ensureString(fullName, ensureString(member?.name, `Сотрудник ${index + 1}`)),
     role: ensureString(member?.role, "Должность"),
     photoClass: ensureString(member?.photoClass),
-    photoSrc: ensureString(member?.photoSrc),
+    photoSrc: normalizeImageSource(member?.photoSrc),
   };
 }
 
 function normalizeCertificate(cert, index) {
+  const imageSrc = normalizeImageSource(cert?.imageSrc);
   return {
     id: ensureString(cert?.id, createId("certificate")),
     title: ensureString(cert?.title, `Сертификат ${index + 1}`),
     className: ensureString(cert?.className, "figma-node"),
-    imageSrc: ensureString(cert?.imageSrc),
+    imageSrc,
+    description: ensureString(cert?.description),
+    downloadSrc: normalizeImageSource(cert?.downloadSrc) || imageSrc,
   };
 }
 
 export function normalizeCmsContent(content) {
   const defaults = getDefaultCmsContent();
+  const sourceServices = Array.isArray(content?.services) ? content.services : defaults.services;
+  const services = Array.from({ length: Math.max(3, sourceServices.length) }, (_, index) => (
+    normalizeService(sourceServices[index] ?? defaults.services[index % defaults.services.length], index)
+  ));
 
   return {
-    services: Array.isArray(content?.services)
-      ? content.services.map(normalizeService)
-      : defaults.services.map(normalizeService),
+    schemaVersion: CMS_SCHEMA_VERSION,
+    services,
     vacanciesIntro: ensureString(content?.vacanciesIntro, defaults.vacanciesIntro),
     vacancies: Array.isArray(content?.vacancies)
       ? content.vacancies.map(normalizeVacancy)

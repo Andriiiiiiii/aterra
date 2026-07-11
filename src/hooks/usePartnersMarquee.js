@@ -24,18 +24,50 @@ export default function usePartnersMarquee({
     let previousTimestamp = null;
     let offsetPx = null;
     let stripWidth = 0;
+    let effectiveScale = 1;
+    let isNearViewport = false;
 
-    const resetAnimation = () => {
+    const stopAnimation = () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
       previousTimestamp = null;
+    };
+
+    const canAnimate = () => (
+      isNearViewport
+      && document.visibilityState !== "hidden"
+      && rootElement.dataset.figmaMode === mode
+      && stripWidth > 0
+    );
+
+    const startAnimation = () => {
+      if (!frameId && canAnimate()) {
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const syncAnimation = () => {
+      if (canAnimate()) {
+        startAnimation();
+      } else {
+        stopAnimation();
+      }
     };
 
     const measureStrip = () => {
       const previousStripWidth = stripWidth;
       const nextStripWidth = stripElement.getBoundingClientRect().width;
       stripWidth = Number.isFinite(nextStripWidth) && nextStripWidth > 0 ? nextStripWidth : 0;
+      const scale = Number.parseFloat(
+        window.getComputedStyle(rootElement).getPropertyValue("--figma-scale"),
+      );
+      effectiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
 
       if (offsetPx === null || stripWidth <= 0) {
-        resetAnimation();
+        previousTimestamp = null;
+        syncAnimation();
         return;
       }
 
@@ -44,22 +76,14 @@ export default function usePartnersMarquee({
         offsetPx = -stripWidth * progress;
       }
 
-      resetAnimation();
+      previousTimestamp = null;
+      syncAnimation();
     };
 
     const animate = (timestamp) => {
-      const scale = Number.parseFloat(
-        window.getComputedStyle(rootElement).getPropertyValue("--figma-scale"),
-      );
-      const effectiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
-
-      if (
-        document.visibilityState === "hidden"
-        || rootElement.dataset.figmaMode !== mode
-        || stripWidth <= 0
-      ) {
-        previousTimestamp = timestamp;
-        frameId = window.requestAnimationFrame(animate);
+      frameId = 0;
+      if (!canAnimate()) {
+        previousTimestamp = null;
         return;
       }
 
@@ -81,6 +105,15 @@ export default function usePartnersMarquee({
       frameId = window.requestAnimationFrame(animate);
     };
 
+    const handleVisibilityChange = () => {
+      previousTimestamp = null;
+      syncAnimation();
+    };
+
+    const handleViewportResize = () => {
+      measureStrip();
+    };
+
     measureStrip();
 
     const resizeObserver = typeof ResizeObserver === "function"
@@ -90,17 +123,37 @@ export default function usePartnersMarquee({
     resizeObserver?.observe(rootElement);
     resizeObserver?.observe(stripElement);
 
-    frameId = window.requestAnimationFrame(animate);
-    window.addEventListener("resize", resetAnimation);
-    window.visualViewport?.addEventListener("resize", resetAnimation);
-    document.addEventListener("visibilitychange", resetAnimation);
+    const intersectionObserver = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entries) => {
+        isNearViewport = entries.some((entry) => entry.isIntersecting);
+        syncAnimation();
+      }, { rootMargin: "300px 0px" })
+      : null;
+
+    if (intersectionObserver) {
+      intersectionObserver.observe(trackElement);
+    } else {
+      isNearViewport = true;
+      syncAnimation();
+    }
+
+    const modeObserver = typeof MutationObserver === "function"
+      ? new MutationObserver(syncAnimation)
+      : null;
+    modeObserver?.observe(rootElement, { attributes: true, attributeFilter: ["data-figma-mode"] });
+
+    window.addEventListener("resize", handleViewportResize);
+    window.visualViewport?.addEventListener("resize", handleViewportResize);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.cancelAnimationFrame(frameId);
+      stopAnimation();
       resizeObserver?.disconnect();
-      window.removeEventListener("resize", resetAnimation);
-      window.visualViewport?.removeEventListener("resize", resetAnimation);
-      document.removeEventListener("visibilitychange", resetAnimation);
+      intersectionObserver?.disconnect();
+      modeObserver?.disconnect();
+      window.removeEventListener("resize", handleViewportResize);
+      window.visualViewport?.removeEventListener("resize", handleViewportResize);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [baseSpeedPxPerSecond, mode, rootRef, stripRef, trackRef]);
 }

@@ -56,7 +56,7 @@ export default function DeferredBackgroundNode({
 
   const nextStyle = shouldLoad && backgroundSrc
     ? { ...style, backgroundImage: `url("${backgroundSrc}")` }
-    : style;
+    : { ...style, backgroundImage: "none" };
 
   return (
     <div

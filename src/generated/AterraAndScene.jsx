@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCmsContent } from "../cms/CmsContentContext";
-import { buildPartnerLogos, buildPerspectiveProjects, getActiveVacancy } from "../cms/cmsAdapters";
+import { buildPartnerLogos, buildPerspectiveProjects, formatContactsText, getActiveVacancy } from "../cms/cmsAdapters";
+import { openActionLink } from "../actionLinks";
 import {
+  getButtonLikeProps,
   navigateToAboutPage,
   navigateToEquipmentPage,
   navigateToHomePage,
@@ -9,8 +11,10 @@ import {
   scrollToPageTop,
 } from "../components/navigation/navigationUtils";
 import YandexLocationMap from "../components/maps/YandexLocationMap";
+import ContactBackdrop from "../components/contacts/ContactBackdrop";
 import useFigmaScale from "../hooks/useFigmaScale";
 import usePartnersMarquee from "../hooks/usePartnersMarquee";
+import { getVisibleServices } from "../cms/useHomeServicesBindings";
 import "./aterraandscene.css";
 import PerspectiveProject from "./PerspectiveProject";
 import SiteHeader from "./SiteHeader";
@@ -51,7 +55,7 @@ const defaultPerspectiveProjects = [
     stackOffsetY: 0,
     backgroundOffsetY: 0,
     backgroundNode: (
-      <img className="figma-node node-main-vector_7-221-114" title="Vector 7 (221:114)" src="/generated-assets/vectors/221_114.png" alt="Vector 7" />
+      <img loading="lazy" decoding="async" className="figma-node node-main-vector_7-221-114" title="Vector 7 (221:114)" src="/generated-assets/vectors/221_114.png" alt="Vector 7" />
     ),
     heading: {
       className: "node-main--_-221-117",
@@ -85,7 +89,7 @@ const defaultPerspectiveProjects = [
     stackOffsetY: -452 + PROJECT_STACK_VISIBLE_GAP_Y,
     backgroundOffsetY: 10,
     backgroundNode: (
-      <img className="figma-node node-main-vector_8-221-115" title="Vector 8 (221:115)" src="/generated-assets/vectors/221_115.png" alt="Vector 8" />
+      <img loading="lazy" decoding="async" className="figma-node node-main-vector_8-221-115" title="Vector 8 (221:115)" src="/generated-assets/vectors/221_115.png" alt="Vector 8" />
     ),
     heading: {
       className: "node-main--_2-221-118",
@@ -119,7 +123,7 @@ const defaultPerspectiveProjects = [
     stackOffsetY: -941 + (PROJECT_STACK_VISIBLE_GAP_Y * 2),
     backgroundOffsetY: 10,
     backgroundNode: (
-      <img className="figma-node node-main-vector_9-221-116" title="Vector 9 (221:116)" src="/generated-assets/vectors/221_116.png" alt="Vector 9" />
+      <img loading="lazy" decoding="async" className="figma-node node-main-vector_9-221-116" title="Vector 9 (221:116)" src="/generated-assets/vectors/221_116.png" alt="Vector 9" />
     ),
     heading: {
       className: "node-main--_2-221-119",
@@ -268,7 +272,9 @@ export default function AterraAndScene() {
   const whyStatRefs = useRef([]);
   const whyLockedProgressRef = useRef(null);
   const whyCompletedRef = useRef(false);
-  const { projects, vacancies, partners, vacanciesIntro } = useCmsContent();
+  const { contacts, projects, services, vacancies, partners, vacanciesIntro } = useCmsContent();
+  const contactsText = formatContactsText(contacts);
+  const visibleServices = getVisibleServices(services);
   const perspectiveProjects = buildPerspectiveProjects(projects, defaultPerspectiveProjects);
   const { logos: partnerLogos, stripWidth: partnersStripWidth } = buildPartnerLogos(partners, defaultPartnerLogos);
   const [activeVacancyIndex, setActiveVacancyIndex] = useState(0);
@@ -307,16 +313,7 @@ export default function AterraAndScene() {
   };
 
   const handleVacancyApply = () => {
-    if (!activeVacancy?.applyLink) {
-      return;
-    }
-
-    if (activeVacancy.applyLink.startsWith("http")) {
-      window.open(activeVacancy.applyLink, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    window.location.href = activeVacancy.applyLink;
+    openActionLink(activeVacancy?.applyLink);
   };
 
   useLayoutEffect(() => {
@@ -1039,56 +1036,56 @@ export default function AterraAndScene() {
             <div className="figma-node node-group_34--_-_1-vector-221-863" title={"Vector (221:863)"} />
           </div>
         </div>
-        <img className="figma-node node-main-vector_1-221-14" title={"Vector 1 (221:14)"} src="/generated-assets/vectors/221_14.png" alt={"Vector 1"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_1-221-14" title={"Vector 1 (221:14)"} src="/generated-assets/vectors/221_14.png" alt={"Vector 1"} />
         <div className="figma-node node-main-photo_2026-04-10_12-04-50_1-221-865" title={"photo_2026-04-10_12-04-50 1 (221:865)"} />
         <div className="figma-node node-main-mask_group-221-15" title={"Mask group (221:15)"}>
           <div className="figma-node node-main-mask_group---8_1-221-17" title={"земля-8 1 (221:17)"} />
         </div>
         <div className="figma-node node-main--_-_1-221-18" title={"часть статика 1 (221:18)"}>
-          <img className="figma-node node-main--_-_1-vector-221-19" title={"Vector (221:19)"} src="/generated-assets/vectors/221_19.png" alt={"Vector"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main--_-_1-vector-221-19" title={"Vector (221:19)"} src="/generated-assets/vectors/221_19.png" alt={"Vector"} />
           <div
             ref={whyMovableRef}
             className="figma-node node-main--_-_1--_-_1-221-20"
             title={"часть подвижная 1 (221:20)"}
           >
-            <img className="figma-node node-_-_1--_-_1-vector-221-21" title={"Vector (221:21)"} src="/generated-assets/vectors/221_21.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-22" title={"Vector (221:22)"} src="/generated-assets/vectors/221_22.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-23" title={"Vector (221:23)"} src="/generated-assets/vectors/221_23.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-24" title={"Vector (221:24)"} src="/generated-assets/vectors/221_24.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-25" title={"Vector (221:25)"} src="/generated-assets/vectors/221_25.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-26" title={"Vector (221:26)"} src="/generated-assets/vectors/221_26.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-27" title={"Vector (221:27)"} src="/generated-assets/vectors/221_27.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-28" title={"Vector (221:28)"} src="/generated-assets/vectors/221_28.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-29" title={"Vector (221:29)"} src="/generated-assets/vectors/221_29.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-30" title={"Vector (221:30)"} src="/generated-assets/vectors/221_30.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-31" title={"Vector (221:31)"} src="/generated-assets/vectors/221_31.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-32" title={"Vector (221:32)"} src="/generated-assets/vectors/221_32.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-33" title={"Vector (221:33)"} src="/generated-assets/vectors/221_33.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-34" title={"Vector (221:34)"} src="/generated-assets/vectors/221_34.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-35" title={"Vector (221:35)"} src="/generated-assets/vectors/221_35.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-36" title={"Vector (221:36)"} src="/generated-assets/vectors/221_36.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-37" title={"Vector (221:37)"} src="/generated-assets/vectors/221_37.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-38" title={"Vector (221:38)"} src="/generated-assets/vectors/221_38.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-39" title={"Vector (221:39)"} src="/generated-assets/vectors/221_39.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-40" title={"Vector (221:40)"} src="/generated-assets/vectors/221_40.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-41" title={"Vector (221:41)"} src="/generated-assets/vectors/221_41.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-42" title={"Vector (221:42)"} src="/generated-assets/vectors/221_42.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-43" title={"Vector (221:43)"} src="/generated-assets/vectors/221_43.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-44" title={"Vector (221:44)"} src="/generated-assets/vectors/221_44.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-45" title={"Vector (221:45)"} src="/generated-assets/vectors/221_45.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-46" title={"Vector (221:46)"} src="/generated-assets/vectors/221_46.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-47" title={"Vector (221:47)"} src="/generated-assets/vectors/221_47.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-48" title={"Vector (221:48)"} src="/generated-assets/vectors/221_48.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-49" title={"Vector (221:49)"} src="/generated-assets/vectors/221_49.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-50" title={"Vector (221:50)"} src="/generated-assets/vectors/221_50.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-51" title={"Vector (221:51)"} src="/generated-assets/vectors/221_51.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-52" title={"Vector (221:52)"} src="/generated-assets/vectors/221_52.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-53" title={"Vector (221:53)"} src="/generated-assets/vectors/221_53.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-54" title={"Vector (221:54)"} src="/generated-assets/vectors/221_54.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-55" title={"Vector (221:55)"} src="/generated-assets/vectors/221_55.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-56" title={"Vector (221:56)"} src="/generated-assets/vectors/221_56.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-57" title={"Vector (221:57)"} src="/generated-assets/vectors/221_57.png" alt={"Vector"} />
-            <img className="figma-node node-_-_1--_-_1-vector-221-58" title={"Vector (221:58)"} src="/generated-assets/vectors/221_58.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-21" title={"Vector (221:21)"} src="/generated-assets/vectors/221_21.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-22" title={"Vector (221:22)"} src="/generated-assets/vectors/221_22.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-23" title={"Vector (221:23)"} src="/generated-assets/vectors/221_23.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-24" title={"Vector (221:24)"} src="/generated-assets/vectors/221_24.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-25" title={"Vector (221:25)"} src="/generated-assets/vectors/221_25.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-26" title={"Vector (221:26)"} src="/generated-assets/vectors/221_26.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-27" title={"Vector (221:27)"} src="/generated-assets/vectors/221_27.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-28" title={"Vector (221:28)"} src="/generated-assets/vectors/221_28.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-29" title={"Vector (221:29)"} src="/generated-assets/vectors/221_29.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-30" title={"Vector (221:30)"} src="/generated-assets/vectors/221_30.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-31" title={"Vector (221:31)"} src="/generated-assets/vectors/221_31.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-32" title={"Vector (221:32)"} src="/generated-assets/vectors/221_32.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-33" title={"Vector (221:33)"} src="/generated-assets/vectors/221_33.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-34" title={"Vector (221:34)"} src="/generated-assets/vectors/221_34.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-35" title={"Vector (221:35)"} src="/generated-assets/vectors/221_35.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-36" title={"Vector (221:36)"} src="/generated-assets/vectors/221_36.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-37" title={"Vector (221:37)"} src="/generated-assets/vectors/221_37.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-38" title={"Vector (221:38)"} src="/generated-assets/vectors/221_38.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-39" title={"Vector (221:39)"} src="/generated-assets/vectors/221_39.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-40" title={"Vector (221:40)"} src="/generated-assets/vectors/221_40.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-41" title={"Vector (221:41)"} src="/generated-assets/vectors/221_41.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-42" title={"Vector (221:42)"} src="/generated-assets/vectors/221_42.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-43" title={"Vector (221:43)"} src="/generated-assets/vectors/221_43.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-44" title={"Vector (221:44)"} src="/generated-assets/vectors/221_44.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-45" title={"Vector (221:45)"} src="/generated-assets/vectors/221_45.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-46" title={"Vector (221:46)"} src="/generated-assets/vectors/221_46.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-47" title={"Vector (221:47)"} src="/generated-assets/vectors/221_47.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-48" title={"Vector (221:48)"} src="/generated-assets/vectors/221_48.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-49" title={"Vector (221:49)"} src="/generated-assets/vectors/221_49.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-50" title={"Vector (221:50)"} src="/generated-assets/vectors/221_50.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-51" title={"Vector (221:51)"} src="/generated-assets/vectors/221_51.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-52" title={"Vector (221:52)"} src="/generated-assets/vectors/221_52.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-53" title={"Vector (221:53)"} src="/generated-assets/vectors/221_53.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-54" title={"Vector (221:54)"} src="/generated-assets/vectors/221_54.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-55" title={"Vector (221:55)"} src="/generated-assets/vectors/221_55.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-56" title={"Vector (221:56)"} src="/generated-assets/vectors/221_56.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-57" title={"Vector (221:57)"} src="/generated-assets/vectors/221_57.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-_-_1--_-_1-vector-221-58" title={"Vector (221:58)"} src="/generated-assets/vectors/221_58.png" alt={"Vector"} />
           </div>
         </div>
         <div className="figma-node node-main-image_40-221-59" title={"image 40 (221:59)"} />
@@ -1122,8 +1119,8 @@ export default function AterraAndScene() {
           className="figma-node node-main-rectangle_119-221-70 equipment-carousel__item"
           title={"Rectangle 119 (221:70)"}
         />
-        <div className="figma-node node-main-image_41-221-71" title={"image 41 (221:71)"} />
-        <img className="figma-node node-main-vector_5-221-72" title={"Vector 5 (221:72)"} src="/generated-assets/vectors/221_72.png" alt={"Vector 5"} />
+        <ContactBackdrop className="node-main-image_41-221-71" title="image 41 (221:71)" />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_5-221-72" title={"Vector 5 (221:72)"} src="/generated-assets/vectors/221_72.png" alt={"Vector 5"} />
         <div className="figma-node node-main-group_29-221-870" title={"Group 29 (221:870)"}>
           <div className="figma-node node-main-group_29-mask_group-221-871" title={"Mask group (221:871)"}>
             <div className="figma-node node-group_29-mask_group---8_1-221-873" title={"земля-8 1 (221:873)"} />
@@ -1135,7 +1132,7 @@ export default function AterraAndScene() {
         <div className="figma-node node-main-mask_group-221-73" title={"Mask group (221:73)"}>
           <div className="figma-node node-main-mask_group---8_1-221-75" title={"земля-8 1 (221:75)"} />
         </div>
-        <img className="figma-node node-main-union-221-76" title={"Union (221:76)"} src="/generated-assets/vectors/221_76.png" alt={"Union"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-union-221-76" title={"Union (221:76)"} src="/generated-assets/vectors/221_76.png" alt={"Union"} />
         <div
           ref={(node) => {
             servicesGroupRefs.current[0] = node;
@@ -1143,15 +1140,15 @@ export default function AterraAndScene() {
           className="figma-node node-main-group_9-221-79 services-crack__group"
           title={"Group 9 (221:79)"}
         >
-          <img className="figma-node node-main-group_9-vector_18-221-80" title={"Vector 18 (221:80)"} src="/generated-assets/vectors/221_80.png" alt={"Vector 18"} />
-          <img className="figma-node node-main-group_9-vector_19-221-81" title={"Vector 19 (221:81)"} src="/generated-assets/vectors/221_81.png" alt={"Vector 19"} />
-          <img className="figma-node node-main-group_9-vector_20-221-82" title={"Vector 20 (221:82)"} src="/generated-assets/vectors/221_82.png" alt={"Vector 20"} />
-          <img className="figma-node node-main-group_9-vector_21-221-83" title={"Vector 21 (221:83)"} src="/generated-assets/vectors/221_83.png" alt={"Vector 21"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_18-221-80" title={"Vector 18 (221:80)"} src="/generated-assets/vectors/221_80.png" alt={"Vector 18"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_19-221-81" title={"Vector 19 (221:81)"} src="/generated-assets/vectors/221_81.png" alt={"Vector 19"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_20-221-82" title={"Vector 20 (221:82)"} src="/generated-assets/vectors/221_82.png" alt={"Vector 20"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_21-221-83" title={"Vector 21 (221:83)"} src="/generated-assets/vectors/221_83.png" alt={"Vector 21"} />
         </div>
         <div
           className="figma-node node-main-frame_32-221-84"
           title={"Frame 32 (221:84)"}
-          onClick={() => navigateToService(0)}
+          {...getButtonLikeProps(() => navigateToService(0), { label: "Подробнее о первой услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_32-221-85" title={"Подробнее (221:85)"}>{"Подробнее"}</p>
@@ -1160,7 +1157,7 @@ export default function AterraAndScene() {
         <div
           className="figma-node node-main-frame_33-221-86"
           title={"Frame 33 (221:86)"}
-          onClick={() => navigateToService(1)}
+          {...getButtonLikeProps(() => navigateToService(1), { label: "Подробнее о второй услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_33-221-87" title={"Подробнее (221:87)"}>{"Подробнее"}</p>
@@ -1169,7 +1166,7 @@ export default function AterraAndScene() {
         <div
           className="figma-node node-main-frame_34-221-88"
           title={"Frame 34 (221:88)"}
-          onClick={() => navigateToService(2)}
+          {...getButtonLikeProps(() => navigateToService(2), { label: "Подробнее о третьей услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_34-221-89" title={"Подробнее (221:89)"}>{"Подробнее"}</p>
@@ -1177,7 +1174,7 @@ export default function AterraAndScene() {
         <div
           className="figma-node node-main-frame_31-221-90"
           title={"Frame 31 (221:90)"}
-          onClick={navigateToAboutPage}
+          {...getButtonLikeProps(navigateToAboutPage, { label: "Подробнее о компании" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_31-221-91" title={"Подробнее (221:91)"}>{"Подробнее"}</p>
@@ -1186,7 +1183,7 @@ export default function AterraAndScene() {
         <div
           className="figma-node node-main-frame_35-221-92 equipment-carousel__foreground"
           title={"Frame 35 (221:92)"}
-          onClick={navigateToEquipmentPage}
+          {...getButtonLikeProps(navigateToEquipmentPage, { label: "Подробнее об оборудовании" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_35-221-93" title={"Подробнее (221:93)"}>{"Подробнее"}</p>
@@ -1196,7 +1193,7 @@ export default function AterraAndScene() {
         <p className="figma-node node-main--_-_-_-221-96 equipment-carousel__foreground" title={"Описание, подробнее раскрывающее заголовок (221:96)"}>{"Описание, подробнее раскрывающее заголовок"}</p>
         <p className="figma-node node-main--_-_-_-_-_-_-_-_-_-_-221-97" title={"Спуск колонн в сложных условиях с применением моментоповышающих колец и спецоборудования (221:97)"}>{"Спуск колонн в сложных условиях \nс применением моментоповышающих колец и спецоборудования"}</p>
         <p className="figma-node node-main--_-_-_-_-_-_-_-_-_-_-_-_-_logan_120_-221-98" title={"Зарезка боковых стволов, вырезка окон в обсадной колонне. Мобильное звено на базе привода LOGAN 120 т (221:98)"}>{"Зарезка боковых стволов, вырезка окон в обсадной колонне. Мобильное звено на базе привода LOGAN 120 т"}</p>
-        <img className="figma-node node-main-vector-221-99" title={"Vector (221:99)"} src="/generated-assets/vectors/221_99.png" alt={"Vector"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector-221-99" title={"Vector (221:99)"} src="/generated-assets/vectors/221_99.png" alt={"Vector"} />
         <p className="figma-node node-main--_-221-100" title={"о нас (221:100)"}>{"о нас"}</p>
         <p ref={servicesTitleRef} className="figma-node node-main-221-101" title={"услуги (221:101)"}>{"услуги"}</p>
         <p ref={equipmentTitleRef} className="figma-node node-main--_-_-221-102 equipment-carousel__foreground" title={"Инструменты и оборудование (221:102)"}>{"Инструменты\nи оборудование"}</p>
@@ -1234,7 +1231,7 @@ export default function AterraAndScene() {
           title={"30 (221:110)"}
         >{"30"}</p>
         <div className="figma-node figma-hero-divider figma-hero-divider-main" aria-hidden="true" />
-        <p className="figma-node node-main--_-_-_-221-113" title={"Разрядка скважин после ГРП (221:113)"}>{"Разрядка  скважин после ГРП"}</p>
+        <p className="figma-node node-main--_-_-_-221-113" title={visibleServices[0]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[0]?.title || ""}</p>
         <p
           ref={(node) => {
             if (!whyStatRefs.current[0]) whyStatRefs.current[0] = [null, null];
@@ -1245,7 +1242,7 @@ export default function AterraAndScene() {
         >{"успешных операций по разрядке"}</p>
         <p className="figma-node node-main--_-_-_-_-_-221-124" title={"Собственная производственная база в г. Нефтеюганск. (221:124)"}>{"Собственная производственная база в г. Нефтеюганск."}</p>
         <p className="figma-node node-main--_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-221-125" title={vacanciesIntro || "Вводный текст вакансий"} style={CMS_TEXT_STYLE}>{vacanciesIntro}</p>
-        <p className="figma-node node-main--79999999999_email-mail-ru_-tg12345_-_---_-_12-221-126" title={"+79999999999 email@mail.ru @tg12345 ул. Такая-то, д. 12 (221:126)"}>{"+79999999999\n\nemail@mail.ru\n\n@tg12345\n\nул. Такая-то, д. 12"}</p>
+        <p className="figma-node node-main--79999999999_email-mail-ru_-tg12345_-_---_-_12-221-126" title={contactsText} style={CMS_TEXT_STYLE}>{contactsText}</p>
         <p className="figma-node node-main--_-_-221-127" title={"Опытный партнер «РН-Юганскнефтегаз» (221:127)"}>{"Опытный партнер «РН-Юганскнефтегаз»"}</p>
         <p
           ref={(node) => {
@@ -1274,6 +1271,7 @@ export default function AterraAndScene() {
             photoRef={(node) => {
               photoRefs.current[projectIndex] = node;
             }}
+            photoStyle={project.photoStyle}
             backgroundNode={project.backgroundNode}
             heading={project.heading}
             descriptionLines={project.descriptionLines}
@@ -1283,35 +1281,44 @@ export default function AterraAndScene() {
         <div
           className="figma-node node-main-group_8-221-139"
           title={"Предыдущая вакансия"}
-          onClick={() => handleVacancyStep(-1)}
+          {...getButtonLikeProps(() => handleVacancyStep(-1), {
+            disabled: !hasMultipleVacancies,
+            label: "Предыдущая вакансия",
+          })}
           style={{ cursor: hasMultipleVacancies ? "pointer" : "default", opacity: hasMultipleVacancies ? 1 : 0.45 }}
         >
-          <img className="figma-node node-main-group_8-vector_12-221-140" title={"Vector 12 (221:140)"} src="/generated-assets/vectors/221_140.png" alt={"Vector 12"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_8-vector_12-221-140" title={"Vector 12 (221:140)"} src="/generated-assets/vectors/221_140.png" alt={"Vector 12"} />
           <div className="figma-node node-main-group_8-rectangle_123-221-141" title={"Rectangle 123 (221:141)"} />
         </div>
         <div
           className="figma-node node-main-group_7-221-142"
           title={"Следующая вакансия"}
-          onClick={() => handleVacancyStep(1)}
+          {...getButtonLikeProps(() => handleVacancyStep(1), {
+            disabled: !hasMultipleVacancies,
+            label: "Следующая вакансия",
+          })}
           style={{ cursor: hasMultipleVacancies ? "pointer" : "default", opacity: hasMultipleVacancies ? 1 : 0.45 }}
         >
-          <img className="figma-node node-main-group_7-vector_13-221-143" title={"Vector 13 (221:143)"} src="/generated-assets/vectors/221_143.png" alt={"Vector 13"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_7-vector_13-221-143" title={"Vector 13 (221:143)"} src="/generated-assets/vectors/221_143.png" alt={"Vector 13"} />
           <div className="figma-node node-main-group_7-rectangle_124-221-144" title={"Rectangle 124 (221:144)"} />
         </div>
         <div className="figma-node node-main-rectangle_125-221-145" title={"Rectangle 125 (221:145)"} />
         <YandexLocationMap className="figma-node node-main-rectangle_127-221-146" title={"Rectangle 127 (221:146)"} />
-        <p className="figma-node node-main--_-221-147" title={activeVacancy?.title || "название должности"} style={CMS_TEXT_STYLE}>{activeVacancy?.title || "название должности"}</p>
+        <p className="figma-node node-main--_-221-147" title={activeVacancy?.title || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.title || ""}</p>
         <p className="figma-node node-main--_1-221-148" title={vacancyRequirements[0] || "Требование 1"} style={CMS_TEXT_STYLE}>{vacancyRequirements[0] || "Требование 1"}</p>
         <p className="figma-node node-main--_2-221-149" title={vacancyRequirements[1] || "Требование 2"} style={CMS_TEXT_STYLE}>{vacancyRequirements[1] || "Требование 2"}</p>
         <p className="figma-node node-main--_3-221-150" title={vacancyRequirements[2] || "Требование 3"} style={CMS_TEXT_STYLE}>{vacancyRequirements[2] || "Требование 3"}</p>
-        <p className="figma-node node-main--_-_-_-_-221-151" title={activeVacancy?.details || "Дополнительная информация в свободной форме"} style={CMS_TEXT_STYLE}>{activeVacancy?.details || "Дополнительная информация в свободной форме"}</p>
+        <p className="figma-node node-main--_-_-_-_-221-151" title={activeVacancy?.details || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.details || ""}</p>
         <div
           className="figma-node node-main-frame_39-221-152"
-          title={activeVacancy?.applyLabel || "Отправить резюме"}
-          onClick={handleVacancyApply}
+          title={activeVacancy?.applyLabel || ""}
+          {...getButtonLikeProps(handleVacancyApply, {
+            disabled: !activeVacancy?.applyLink,
+            label: activeVacancy?.applyLabel || "Вакансий нет",
+          })}
           style={{ cursor: activeVacancy?.applyLink ? "pointer" : "default", opacity: activeVacancy?.applyLink ? 1 : 0.55 }}
         >
-          <p className="figma-node node-main-frame_39--_-221-153" title={activeVacancy?.applyLabel || "Отправить резюме"} style={CMS_TEXT_STYLE}>{activeVacancy?.applyLabel || "Отправить резюме"}</p>
+          <p className="figma-node node-main-frame_39--_-221-153" title={activeVacancy?.applyLabel || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.applyLabel || ""}</p>
         </div>
         <div className="figma-node node-main-menu-221-888" title={"Menu (221:888)"}>
           <div className="figma-node node-main-menu-vector_7-i221-888-880-1275" title={"Vector 7 (I221:888;880:1275)"} />
@@ -1325,8 +1332,8 @@ export default function AterraAndScene() {
             <div className="figma-node node-group_28-group_9-vector_20-221-910" title={"Vector 20 (221:910)"} />
             <div className="figma-node node-group_28-group_9-vector_21-221-911" title={"Vector 21 (221:911)"} />
           </div>
-          <p className="figma-node node-main-group_28--_-_-221-912" title={"Разрядка после ГРП (221:912)"}>{"Разрядка   \nпосле ГРП"}</p>
-          <p className="figma-node node-main-group_28-221-913" title={"скважин (221:913)"}>{"скважин "}</p>
+          <p className="figma-node node-main-group_28--_-_-221-912" title={visibleServices[0]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[0]?.title || ""}</p>
+          <p className="figma-node node-main-group_28-221-913" aria-hidden="true" />
         </div>
         <div className="figma-node node-main-group_30-221-914" title={"Group 30 (221:914)"}>
           <div className="figma-node node-main-group_30-group_12-221-915" title={"Group 12 (221:915)"}>
@@ -1336,7 +1343,7 @@ export default function AterraAndScene() {
             <div className="figma-node node-group_30-group_12-vector_29-221-919" title={"Vector 29 (221:919)"} />
             <p className="figma-node node-group_30-group_12-221-920" title={"спуска (221:920)"}>{"спуска"}</p>
           </div>
-          <p className="figma-node node-main-group_30--_-_-_-221-921" title={"Техническое сопровождение обсадных колонн (221:921)"}>{"Техническое сопровождение обсадных колонн"}</p>
+          <p className="figma-node node-main-group_30--_-_-_-221-921" title={visibleServices[2]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[2]?.title || ""}</p>
         </div>
         <div className="figma-node node-main-group_31-221-922" title={"Group 31 (221:922)"}>
           <div className="figma-node node-main-group_31-group_11-221-923" title={"Group 11 (221:923)"}>
@@ -1347,7 +1354,7 @@ export default function AterraAndScene() {
             <p className="figma-node node-group_31-group_11--_-221-928" title={"с применением (221:928)"}>{"с применением"}</p>
             <p className="figma-node node-group_31-group_11-221-929" title={"силового (221:929)"}>{"силового"}</p>
           </div>
-          <p className="figma-node node-main-group_31--_-_-221-930" title={"Работы верхнего привода (221:930)"}>{"Работы  \nверхнего\nпривода"}</p>
+          <p className="figma-node node-main-group_31--_-_-221-930" title={visibleServices[1]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[1]?.title || ""}</p>
         </div>
         <div className="figma-node node-main-group_32-221-931" title={"Group 32 (221:931)"}>
           <div className="figma-node node-main-group_32-rectangle_116-221-932" title={"Rectangle 116 (221:932)"} />
@@ -1366,12 +1373,12 @@ export default function AterraAndScene() {
           className="figma-node node-main-group_10-221-156 services-crack__group"
           title={"Group 10 (221:156)"}
         >
-          <img className="figma-node node-main-group_10-vector_26-221-157" title={"Vector 26 (221:157)"} src="/generated-assets/vectors/221_157.png" alt={"Vector 26"} />
-          <img className="figma-node node-main-group_10-vector_27-221-158" title={"Vector 27 (221:158)"} src="/generated-assets/vectors/221_158.png" alt={"Vector 27"} />
-          <img className="figma-node node-main-group_10-vector_28-221-159" title={"Vector 28 (221:159)"} src="/generated-assets/vectors/221_159.png" alt={"Vector 28"} />
-          <img className="figma-node node-main-group_10-vector_29-221-160" title={"Vector 29 (221:160)"} src="/generated-assets/vectors/221_160.png" alt={"Vector 29"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_26-221-157" title={"Vector 26 (221:157)"} src="/generated-assets/vectors/221_157.png" alt={"Vector 26"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_27-221-158" title={"Vector 27 (221:158)"} src="/generated-assets/vectors/221_158.png" alt={"Vector 27"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_28-221-159" title={"Vector 28 (221:159)"} src="/generated-assets/vectors/221_159.png" alt={"Vector 28"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_29-221-160" title={"Vector 29 (221:160)"} src="/generated-assets/vectors/221_160.png" alt={"Vector 29"} />
         </div>
-        <p className="figma-node node-main--_-_-_-_-221-161" title={"Техническое сопровождение спуска обсадных колонн (221:161)"}>{"Техническое сопровождение  спуска обсадных колонн"}</p>
+        <p className="figma-node node-main--_-_-_-_-221-161" title={visibleServices[2]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[2]?.title || ""}</p>
         <div
           ref={(node) => {
             servicesGroupRefs.current[2] = node;
@@ -1379,18 +1386,18 @@ export default function AterraAndScene() {
           className="figma-node node-main-group_11-221-162 services-crack__group"
           title={"Group 11 (221:162)"}
         >
-          <img className="figma-node node-main-group_11-vector_30-221-163" title={"Vector 30 (221:163)"} src="/generated-assets/vectors/221_163.png" alt={"Vector 30"} />
-          <img className="figma-node node-main-group_11-vector_31-221-164" title={"Vector 31 (221:164)"} src="/generated-assets/vectors/221_164.png" alt={"Vector 31"} />
-          <img className="figma-node node-main-group_11-vector_32-221-165" title={"Vector 32 (221:165)"} src="/generated-assets/vectors/221_165.png" alt={"Vector 32"} />
-          <img className="figma-node node-main-group_11-vector_33-221-166" title={"Vector 33 (221:166)"} src="/generated-assets/vectors/221_166.png" alt={"Vector 33"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_30-221-163" title={"Vector 30 (221:163)"} src="/generated-assets/vectors/221_163.png" alt={"Vector 30"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_31-221-164" title={"Vector 31 (221:164)"} src="/generated-assets/vectors/221_164.png" alt={"Vector 31"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_32-221-165" title={"Vector 32 (221:165)"} src="/generated-assets/vectors/221_165.png" alt={"Vector 32"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_33-221-166" title={"Vector 33 (221:166)"} src="/generated-assets/vectors/221_166.png" alt={"Vector 33"} />
         </div>
-        <p className="figma-node node-main--_-_-_-_-_-221-167" title={"Работы с применением верхнего силового привода (221:167)"}>{"Работы  с применением верхнего  силового привода"}</p>
-        <img className="figma-node node-main-vector_10-221-168" title={"Vector 10 (221:168)"} src="/generated-assets/vectors/221_168.png" alt={"Vector 10"} />
+        <p className="figma-node node-main--_-_-_-_-_-221-167" title={visibleServices[1]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[1]?.title || ""}</p>
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_10-221-168" title={"Vector 10 (221:168)"} src="/generated-assets/vectors/221_168.png" alt={"Vector 10"} />
         <p className="figma-node node-main-221-169" title={"партнеры (221:169)"}>{"партнеры"}</p>
         <div
           className="figma-node node-main-frame_40-221-170"
           title={"Frame 40 (221:170)"}
-          onClick={scrollToPageTop}
+          {...getButtonLikeProps(scrollToPageTop, { label: "Наверх" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_40-221-171" title={"Наверх (221:171)"}>{"Наверх"}</p>
@@ -1435,7 +1442,7 @@ export default function AterraAndScene() {
           <div ref={partnersTrackRef} className="partners-marquee__track">
             <div ref={partnersStripRef} className="partners-marquee__strip" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`${logo.alt}-${logoIndex}`}
                   className="figma-node partners-marquee__logo"
                   title={logo.alt}
@@ -1452,7 +1459,7 @@ export default function AterraAndScene() {
             </div>
             <div className="partners-marquee__strip" aria-hidden="true" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`${logo.alt}-${logoIndex}-duplicate`}
                   className="figma-node partners-marquee__logo"
                   title={logo.alt}
@@ -1470,34 +1477,34 @@ export default function AterraAndScene() {
             </div>
           </div>
         </div>
-        <img className="figma-node node-main-logo-221-197" title={"logo (221:197)"} src="/generated-assets/vectors/221_197.png" alt={"logo"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-logo-221-197" title={"logo (221:197)"} src="/generated-assets/vectors/221_197.png" alt={"logo"} />
         <div className="figma-node node-main-group_41-221-223" title={"Group 41 (221:223)"}>
-          <img className="figma-node node-main-group_41-vector_11-221-224" title={"Vector 11 (221:224)"} src="/generated-assets/vectors/221_224.png" alt={"Vector 11"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-group_41-vector_11-221-224" title={"Vector 11 (221:224)"} src="/generated-assets/vectors/221_224.png" alt={"Vector 11"} />
           <div className="figma-node node-main-group_41-221-225" title={"АТЕРРА (221:225)"}>
             <div className="figma-node node-group_41----_-_-221-226" title={"Сила русской земли (221:226)"}>
-              <img className="figma-node node-_-_--vector-221-227" title={"Vector (221:227)"} src="/generated-assets/vectors/221_227.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-228" title={"Vector (221:228)"} src="/generated-assets/vectors/221_228.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-229" title={"Vector (221:229)"} src="/generated-assets/vectors/221_229.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-230" title={"Vector (221:230)"} src="/generated-assets/vectors/221_230.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-231" title={"Vector (221:231)"} src="/generated-assets/vectors/221_231.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-232" title={"Vector (221:232)"} src="/generated-assets/vectors/221_232.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-233" title={"Vector (221:233)"} src="/generated-assets/vectors/221_233.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-234" title={"Vector (221:234)"} src="/generated-assets/vectors/221_234.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-235" title={"Vector (221:235)"} src="/generated-assets/vectors/221_235.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-236" title={"Vector (221:236)"} src="/generated-assets/vectors/221_236.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-237" title={"Vector (221:237)"} src="/generated-assets/vectors/221_237.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-238" title={"Vector (221:238)"} src="/generated-assets/vectors/221_238.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-239" title={"Vector (221:239)"} src="/generated-assets/vectors/221_239.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-240" title={"Vector (221:240)"} src="/generated-assets/vectors/221_240.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-241" title={"Vector (221:241)"} src="/generated-assets/vectors/221_241.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-221-242" title={"Vector (221:242)"} src="/generated-assets/vectors/221_242.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-227" title={"Vector (221:227)"} src="/generated-assets/vectors/221_227.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-228" title={"Vector (221:228)"} src="/generated-assets/vectors/221_228.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-229" title={"Vector (221:229)"} src="/generated-assets/vectors/221_229.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-230" title={"Vector (221:230)"} src="/generated-assets/vectors/221_230.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-231" title={"Vector (221:231)"} src="/generated-assets/vectors/221_231.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-232" title={"Vector (221:232)"} src="/generated-assets/vectors/221_232.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-233" title={"Vector (221:233)"} src="/generated-assets/vectors/221_233.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-234" title={"Vector (221:234)"} src="/generated-assets/vectors/221_234.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-235" title={"Vector (221:235)"} src="/generated-assets/vectors/221_235.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-236" title={"Vector (221:236)"} src="/generated-assets/vectors/221_236.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-237" title={"Vector (221:237)"} src="/generated-assets/vectors/221_237.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-238" title={"Vector (221:238)"} src="/generated-assets/vectors/221_238.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-239" title={"Vector (221:239)"} src="/generated-assets/vectors/221_239.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-240" title={"Vector (221:240)"} src="/generated-assets/vectors/221_240.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-241" title={"Vector (221:241)"} src="/generated-assets/vectors/221_241.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-221-242" title={"Vector (221:242)"} src="/generated-assets/vectors/221_242.png" alt={"Vector"} />
             </div>
-            <img className="figma-node node-group_41---vector-221-243" title={"Vector (221:243)"} src="/generated-assets/vectors/221_243.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-221-244" title={"Vector (221:244)"} src="/generated-assets/vectors/221_244.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-221-245" title={"Vector (221:245)"} src="/generated-assets/vectors/221_245.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-221-246" title={"Vector (221:246)"} src="/generated-assets/vectors/221_246.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-221-247" title={"Vector (221:247)"} src="/generated-assets/vectors/221_247.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-221-248" title={"Vector (221:248)"} src="/generated-assets/vectors/221_248.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-243" title={"Vector (221:243)"} src="/generated-assets/vectors/221_243.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-244" title={"Vector (221:244)"} src="/generated-assets/vectors/221_244.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-245" title={"Vector (221:245)"} src="/generated-assets/vectors/221_245.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-246" title={"Vector (221:246)"} src="/generated-assets/vectors/221_246.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-247" title={"Vector (221:247)"} src="/generated-assets/vectors/221_247.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-221-248" title={"Vector (221:248)"} src="/generated-assets/vectors/221_248.png" alt={"Vector"} />
           </div>
         </div>
       </div>

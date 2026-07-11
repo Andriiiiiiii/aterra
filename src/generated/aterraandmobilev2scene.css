@@ -4,13 +4,15 @@
   --figma-desktop-base-height: 6899;
   --figma-mobile-base-width: 375;
   --figma-mobile-base-height: 6480;
+  --post-project-collapse-y: 0;
+  --post-project-offset-y: 0;
   --figma-base-width: var(--figma-desktop-base-width);
   --figma-base-height: var(--figma-desktop-base-height);
   --figma-scale: 1px;
   width: calc(var(--figma-base-width) * var(--figma-scale));
   min-width: calc(var(--figma-base-width) * var(--figma-scale));
-  height: calc(var(--figma-base-height) * var(--figma-scale));
-  min-height: calc(var(--figma-base-height) * var(--figma-scale));
+  height: calc((var(--figma-base-height) - var(--post-project-collapse-y)) * var(--figma-scale));
+  min-height: calc((var(--figma-base-height) - var(--post-project-collapse-y)) * var(--figma-scale));
   margin: 0 auto;
   flex: 0 0 auto;
 }
@@ -21,6 +23,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: none;
+  overflow-anchor: none;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -47,7 +50,8 @@
   box-sizing: border-box;
   position: relative;
   width: 100%;
-  height: 100%;
+  height: calc((var(--figma-base-height) - var(--post-project-collapse-y)) * var(--figma-scale));
+  min-height: calc((var(--figma-base-height) - var(--post-project-collapse-y)) * var(--figma-scale));
   overflow: hidden;
   background-color: rgb(37, 37, 37);
 }
@@ -261,7 +265,7 @@
   top: 0;
   width: calc(893 * var(--figma-scale));
   height: calc(840 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main_v2_mobile/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-425.3333 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(1318.6667 * var(--figma-scale)) calc(989 * var(--figma-scale));
@@ -275,7 +279,7 @@
   top: calc(222 * var(--figma-scale));
   width: calc(392 * var(--figma-scale));
   height: calc(369 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main_v2_mobile/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-186.7085 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(578.8548 * var(--figma-scale)) calc(434.4536 * var(--figma-scale));
@@ -1397,7 +1401,7 @@
   box-sizing: border-box;
   position: absolute;
   left: calc(21 * var(--figma-scale));
-  top: calc(2568 * var(--figma-scale));
+  top: calc(2570 * var(--figma-scale));
   width: calc(295 * var(--figma-scale));
   min-height: calc(82 * var(--figma-scale));
   font-family: Oswald;
@@ -1410,6 +1414,7 @@
   margin: 0;
   display: block;
   color: rgb(255, 255, 255);
+  z-index: 50;
 }
 
 .figma-root[data-figma-mode="desktop"] .node-main--_-_-1-103 {
@@ -2705,7 +2710,7 @@
   top: calc(6197 * var(--figma-scale));
   width: calc(605 * var(--figma-scale));
   height: calc(278 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main_v2_mobile/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -2718,7 +2723,7 @@
   top: calc(5769 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main_v2_mobile/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3938,15 +3943,7 @@
 }
 
 .figma-root[data-figma-mode="mobile"] .node-main-vector_10-1-945 {
-  box-sizing: border-box;
-  position: absolute;
-  left: 0;
-  top: calc(3655 * var(--figma-scale));
-  width: calc(375 * var(--figma-scale));
-  height: calc(497.5 * var(--figma-scale));
-  border-radius: calc(2 * var(--figma-scale));
-  display: block;
-  object-fit: contain;
+  display: none;
 }
 
 .figma-root[data-figma-mode="desktop"] .node-main--_-1-946 {
@@ -4487,10 +4484,15 @@
   object-fit: contain;
 }
 
-/* === Mobile animations: WHY downward, right-to-left image, crackling, projects stack, partners marquee === */
+/* === Mobile animations: right-to-left image, crackling, projects stack, partners marquee === */
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .node-main-group_34-1-820,
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .node-main-group_32-1-929 {
+  will-change: transform;
+}
+
+.figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .post-project-layout-offset {
+  transform: translateY(calc(var(--post-project-offset-y, 0) * var(--figma-scale)));
   will-change: transform;
 }
 
@@ -4568,25 +4570,48 @@
 
 /* Perspective projects stack (mobile) — desktop-like clip-path stacking adapted to mobile geometry. */
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project {
+  --project-base-shift-y: 0;
   position: absolute;
-  left: 0;
   top: 0;
+  left: 0;
   width: 100%;
-  height: 0;
-  z-index: var(--project-z-index, 1);
-  will-change: transform;
+  height: calc(var(--figma-mobile-base-height) * var(--figma-scale));
+  z-index: calc(20 + var(--project-z-index, 1));
+  isolation: isolate;
+  pointer-events: none;
+  clip-path: inset(0 0 calc(var(--project-clip-bottom, 0) * var(--figma-scale)) 0);
+  transform: translate3d(0, calc((var(--project-base-shift-y) + var(--project-shift-y, 0)) * var(--figma-scale)), 0);
+  transition: transform 110ms linear;
+  backface-visibility: hidden;
+  will-change: transform, clip-path;
 }
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project[data-project="project-1"] {
-  --project-clip-bottom: 0;
+  --project-base-shift-y: -17;
+  --project-clip-bottom: 3267.5;
+  --project-background-clip-bottom: 0;
 }
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project[data-project="project-2"] {
-  --project-clip-bottom: 0;
+  --project-base-shift-y: -87;
+  --project-clip-bottom: 2784.5;
+  --project-background-clip-bottom: 0;
 }
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project[data-project="project-3"] {
-  --project-clip-bottom: 0;
+  --project-base-shift-y: -157;
+  --project-clip-bottom: 2295.5;
+}
+
+.figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project__background {
+  background-repeat: no-repeat;
+  clip-path: inset(0 0 var(--project-background-clip-bottom, 0) 0);
+  transform: translateY(calc(var(--project-background-shift-y, 0) * var(--figma-scale)));
+  will-change: transform, clip-path;
+}
+
+.figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project > p {
+  transform: translateY(calc(-10 * var(--figma-scale)));
 }
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project__photo {

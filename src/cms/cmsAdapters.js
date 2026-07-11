@@ -10,19 +10,29 @@ function wrapIndex(index, length) {
   return ((index % length) + length) % length;
 }
 
+export function formatContactsText(contacts = {}) {
+  return [contacts.phone, contacts.email, contacts.telegram, contacts.address]
+    .filter((value) => typeof value === "string" && value.trim())
+    .join("\n\n");
+}
+
 export function buildPerspectiveProjects(projects, fallbackProjects) {
   return fallbackProjects.map((fallbackProject, index) => {
     const project = projects[index] ?? {};
-    const nextTitle = pickText(project.title, fallbackProject.heading.text);
+    const nextTitle = typeof project.title === "string" ? project.title : fallbackProject.heading.text;
     const nextLines = [
-      pickText(project.summary, fallbackProject.descriptionLines[0]?.text),
-      pickText(project.story, fallbackProject.descriptionLines[1]?.text),
-      pickText(project.equipment, fallbackProject.descriptionLines[2]?.text),
+      typeof project.summary === "string" ? project.summary : fallbackProject.descriptionLines[0]?.text,
+      typeof project.story === "string" ? project.story : fallbackProject.descriptionLines[1]?.text,
+      typeof project.equipment === "string" ? project.equipment : fallbackProject.descriptionLines[2]?.text,
     ];
 
     return {
       ...fallbackProject,
       wrapperTitle: nextTitle,
+      photoStyle: {
+        ...(fallbackProject.photoStyle || {}),
+        backgroundImage: project.imageSrc ? `url("${project.imageSrc}")` : "none",
+      },
       heading: {
         ...fallbackProject.heading,
         text: nextTitle,
@@ -49,12 +59,14 @@ export function buildPartnerLogos(partners, fallbackLogos) {
   const gap = 48;
   let currentLeft = 0;
 
-  const logos = partners.map((partner, index) => {
+  const logos = partners.filter((partner) => (
+    typeof partner?.imageSrc === "string" && partner.imageSrc.trim()
+  )).map((partner, index) => {
     const preset = presets[index % presets.length];
     const width = Number.isFinite(partner.width) ? partner.width : preset.width;
     const height = Number.isFinite(partner.height) ? partner.height : preset.height;
     const logo = {
-      src: pickText(partner.imageSrc, preset.src),
+      src: partner.imageSrc.trim(),
       alt: pickText(partner.name, preset.alt),
       title: pickText(partner.name, preset.alt),
       left: currentLeft,

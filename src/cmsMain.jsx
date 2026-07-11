@@ -3,12 +3,12 @@ import ReactDOM from "react-dom/client";
 import { CmsContentProvider } from "./cms/CmsContentContext";
 import CmsPanel from "./components/cms/CmsPanel";
 import CmsLogin from "./components/cms/CmsLogin";
-import { getStoredToken, apiLogout } from "./cms/cmsApi";
+import { apiCheckSession, apiLogout, CMS_UNAUTHORIZED_EVENT, getStoredToken } from "./cms/cmsApi";
 import "./fonts.css";
 import "./cms/cms-global.css";
 
 function CmsApp() {
-  const [authed, setAuthed] = useState(() => Boolean(getStoredToken()));
+  const [authState, setAuthState] = useState(() => (getStoredToken() ? "checking" : "anonymous"));
 
   useEffect(() => {
     const html = document.documentElement;
@@ -21,55 +21,47 @@ function CmsApp() {
     body.style.overflowY = "auto";
     body.style.height = "auto";
 
-    const isScrollableElement = (element) => {
-      const style = window.getComputedStyle(element);
-      return /(auto|scroll|overlay)/.test(style.overflowY) && element.scrollHeight > element.clientHeight;
-    };
-
-    const handleWheel = (event) => {
-      if (event.defaultPrevented || event.deltaY === 0) {
-        return;
-      }
-
-      let current = event.target instanceof Element ? event.target : null;
-      while (current && current !== body && current !== html) {
-        if (isScrollableElement(current)) {
-          return;
-        }
-        current = current.parentElement;
-      }
-
-      const scrollTarget = document.scrollingElement || html;
-      const maxScrollTop = scrollTarget.scrollHeight - scrollTarget.clientHeight;
-      if (maxScrollTop <= 0) {
-        return;
-      }
-
-      event.preventDefault();
-      scrollTarget.scrollTop = Math.max(0, Math.min(maxScrollTop, scrollTarget.scrollTop + event.deltaY));
-    };
-
-    window.addEventListener("wheel", handleWheel, { capture: true, passive: false });
-
     return () => {
-      window.removeEventListener("wheel", handleWheel, true);
       html.style.overflowY = previousHtmlOverflowY;
       body.style.overflowY = previousBodyOverflowY;
       body.style.height = previousBodyHeight;
     };
   }, []);
 
-  const handleLogin = () => setAuthed(true);
+  useEffect(() => {
+    const handleUnauthorizedEvent = () => setAuthState("anonymous");
+    window.addEventListener(CMS_UNAUTHORIZED_EVENT, handleUnauthorizedEvent);
+    return () => window.removeEventListener(CMS_UNAUTHORIZED_EVENT, handleUnauthorizedEvent);
+  }, []);
+
+  useEffect(() => {
+    if (authState !== "checking") return undefined;
+    let active = true;
+    apiCheckSession()
+      .then((valid) => {
+        if (active) setAuthState(valid ? "authenticated" : "anonymous");
+      })
+      .catch(() => {
+        if (active) setAuthState("anonymous");
+      });
+    return () => { active = false; };
+  }, [authState]);
+
+  const handleLogin = () => setAuthState("authenticated");
   const handleLogout = async () => {
     await apiLogout();
-    setAuthed(false);
+    setAuthState("anonymous");
   };
   const handleUnauthorized = async () => {
     await apiLogout();
-    setAuthed(false);
+    setAuthState("anonymous");
   };
 
-  if (!authed) {
+  if (authState === "checking") {
+    return <main className="cms-page cms-login-page"><div className="cms-loading">Проверка сессии...</div></main>;
+  }
+
+  if (authState !== "authenticated") {
     return <CmsLogin onLogin={handleLogin} />;
   }
 

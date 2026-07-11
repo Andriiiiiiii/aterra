@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="defer-offscreen-backgrounds">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,8 +7,29 @@
       name="description"
       content="ATERRA — нефтесервисные решения, оборудование и проекты компании."
     />
+    <meta name="theme-color" content="#252525" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="ATERRA — инженерные услуги" />
+    <meta property="og:description" content="Нефтесервисные решения, оборудование и перспективные проекты ATERRA." />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/generated-assets/vectors/718_692.png" type="image/png" />
     <link rel="preload" href="/fonts/geologica-300-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/oswald-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      if (!location.hash || ["#and", "#aterra_and"].includes(location.hash.split("?")[0])) {
+        const mobile = matchMedia("(max-width: 1024px)").matches;
+        const preload = document.createElement("link");
+        preload.rel = "preload";
+        preload.as = "image";
+        preload.type = "image/webp";
+        preload.fetchPriority = "high";
+        preload.href = mobile
+          ? "/generated-assets/named/main_v2_mobile/image_40.webp"
+          : "/generated-assets/named/main/image_40.webp";
+        document.head.append(preload);
+      }
+    </script>
     <title>ATERRA</title>
   </head>
   <body>

@@ -1154,7 +1154,7 @@
   width: calc(1451.5156 * var(--figma-scale));
   height: calc(455.5322 * var(--figma-scale));
   background-color: transparent;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide3/Subtract.jpg");
+  background-image: url("/generated-assets/optimized/services-result-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -1168,7 +1168,7 @@
   width: calc(717 * var(--figma-scale));
   height: calc(474 * var(--figma-scale));
   background-color: rgb(0, 0, 0);
-  background-image: url("/generated-assets/named/services_v2_mobile/slide3/Subtract.jpg");
+  background-image: url("/generated-assets/optimized/services-result-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -1183,7 +1183,7 @@
   width: calc(1451.5151 * var(--figma-scale));
   height: calc(958 * var(--figma-scale));
   background-color: rgb(0, 0, 0);
-  background-image: url("/generated-assets/named/services_v2_mobile/slide3/Subtract.jpg");
+  background-image: url("/generated-assets/optimized/services-result-background.webp");
   background-position: 0 calc(-65.875 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(1451.5151 * var(--figma-scale)) calc(1089.75 * var(--figma-scale));
@@ -1197,7 +1197,7 @@
   width: calc(717 * var(--figma-scale));
   height: calc(474 * var(--figma-scale));
   background-color: rgb(0, 0, 0);
-  background-image: url("/generated-assets/named/services_v2_mobile/slide3/Subtract.jpg");
+  background-image: url("/generated-assets/optimized/services-result-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -1650,7 +1650,7 @@
   width: calc(1445 * var(--figma-scale));
   height: calc(1084 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide1/photo_2026-04-10_12-04-50_1.jpg");
+  background-image: url("/generated-assets/optimized/services-hero.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -1665,7 +1665,7 @@
   width: calc(375 * var(--figma-scale));
   height: calc(398 * var(--figma-scale));
   mix-blend-mode: normal;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide1/photo_2026-04-10_12-04-50_1.jpg");
+  background-image: url("/generated-assets/optimized/services-hero.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -4927,7 +4927,7 @@
   top: 0;
   width: calc(231 * var(--figma-scale));
   height: calc(222 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_116.jpg");
+  background-image: url("/generated-assets/optimized/services-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -4940,7 +4940,7 @@
   top: calc(177 * var(--figma-scale));
   width: calc(193 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_116.jpg");
+  background-image: url("/generated-assets/optimized/services-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -4953,7 +4953,7 @@
   top: calc(18 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_117.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -4967,7 +4967,7 @@
   top: calc(177 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_117.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -4981,7 +4981,7 @@
   top: calc(18 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_118.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -4995,7 +4995,7 @@
   top: calc(177 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide4/Rectangle_118.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5169,7 +5169,7 @@
   height: calc(505.8775 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide7/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.2066 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(817.2107 * var(--figma-scale)) calc(614.2675 * var(--figma-scale));
@@ -5185,7 +5185,7 @@
   height: calc(256.6103 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide7/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.1048 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(414.5365 * var(--figma-scale)) calc(311.592 * var(--figma-scale));
@@ -5818,7 +5818,7 @@
   top: calc(119 * var(--figma-scale));
   width: calc(605 * var(--figma-scale));
   height: calc(278 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide11/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5831,7 +5831,7 @@
   top: calc(330 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide11/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;

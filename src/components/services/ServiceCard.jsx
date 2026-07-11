@@ -1,4 +1,9 @@
 import EquipmentImageCarousel from "./EquipmentImageCarousel.jsx";
+import {
+  DEFAULT_SERVICE_ACTION_LINK,
+  isExternalActionLink,
+  normalizeActionLink,
+} from "../../actionLinks";
 
 export default function ServiceCard({
   variant = "desktop",
@@ -7,45 +12,28 @@ export default function ServiceCard({
   goalText = "",
   approachItems = [{}, {}, {}],
   resultItems = [{}, {}, {}],
+  resultImageSrc = "",
   numbers = ["1", "2", "3"],
   toolsDescription = "",
   buttonLabel = "\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u0435\u0435",
-  buttonLink = "",
+  buttonLink = DEFAULT_SERVICE_ACTION_LINK,
   images = [],
-  subtractVec = {},
   displayMode = "carousel",
 }) {
-  const openButtonLink = () => {
-    if (!buttonLink) {
-      return;
-    }
+  const unifiedResultImageSrc = resultImageSrc || "";
 
-    if (/^(https?:)?\/\//.test(buttonLink)) {
-      window.open(buttonLink, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    window.location.href = buttonLink;
+  const effectiveButtonLabel = typeof buttonLabel === "string" && buttonLabel.trim()
+    ? buttonLabel.trim()
+    : "Подробнее";
+  const effectiveButtonLink = normalizeActionLink(buttonLink, DEFAULT_SERVICE_ACTION_LINK);
+  const buttonProps = {
+    href: effectiveButtonLink,
+    "aria-label": `${effectiveButtonLabel}: ${title}`,
+    ...(isExternalActionLink(effectiveButtonLink)
+      ? { target: "_blank", rel: "noreferrer" }
+      : {}),
+    style: { cursor: "pointer", color: "inherit", textDecoration: "none" },
   };
-
-  const handleButtonKeyDown = (event) => {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-
-    event.preventDefault();
-    openButtonLink();
-  };
-
-  const buttonProps = buttonLink
-    ? {
-      onClick: openButtonLink,
-      onKeyDown: handleButtonKeyDown,
-      role: "button",
-      tabIndex: 0,
-      style: { cursor: "pointer" },
-    }
-    : {};
 
   if (variant === "mobile") {
     return (
@@ -74,7 +62,11 @@ export default function ServiceCard({
         </div>
         <div className="figma-node node-services-slide3-2-41" title={"slide3 (2:41)"}>
           <div className="figma-node node-services-slide3-subtract-2-42" title={"Subtract (2:42)"}>
-            <div className="figma-node node-slide3-subtract-image_43-2-43" title={"image 43 (2:43)"} />
+            <div
+              className="figma-node node-slide3-subtract-image_43-2-43"
+              title={"Изображение результата"}
+              style={{ backgroundImage: unifiedResultImageSrc ? `url("${unifiedResultImageSrc}")` : "none" }}
+            />
             <div className="figma-node node-slide3-subtract-vector_7-2-44" title={"Vector 7 (2:44)"} />
           </div>
           <p className="figma-node node-services-slide3-2-45" title={"\u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442 (2:45)"} >{"\u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442"}</p>
@@ -94,7 +86,7 @@ export default function ServiceCard({
               className="figma-node node-services-slide4-rectangle_116-2-148"
               title={"Изображение оборудования"}
               style={{
-                backgroundImage: images[0] ? `url("${images[0]}")` : undefined,
+                backgroundImage: images[0] ? `url("${images[0]}")` : "none",
                 left: "calc(120 * var(--figma-scale))",
                 top: "calc(64 * var(--figma-scale))",
                 width: "calc(375 * var(--figma-scale))",
@@ -108,9 +100,9 @@ export default function ServiceCard({
           ) : (
             <EquipmentImageCarousel variant="mobile" images={images} />
           )}
-          <div className="figma-node node-services-slide4-frame_35-2-151" title={buttonLabel} {...buttonProps}>
-            <p className="figma-node node-slide4-frame_35-2-152" title={buttonLabel}>{buttonLabel}</p>
-          </div>
+          <a className="figma-node node-services-slide4-frame_35-2-151" title={effectiveButtonLabel} {...buttonProps}>
+            <p className="figma-node node-slide4-frame_35-2-152" title={effectiveButtonLabel}>{effectiveButtonLabel}</p>
+          </a>
           <p className="figma-node node-services-slide4--_-_-_-_-_-_-_-_-2-153" title={toolsDescription}>{toolsDescription}</p>
           <p className="figma-node node-services-slide4--_-_-2-154" title={"\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0438 \u043e\u0431\u043e\u0440\u0443\u0434\u043e\u0432\u0430\u043d\u0438\u0435 (2:154)"}>{"\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0438 \u043e\u0431\u043e\u0440\u0443\u0434\u043e\u0432\u0430\u043d\u0438\u0435"}</p>
         </div>
@@ -121,8 +113,8 @@ export default function ServiceCard({
   return (
     <>
       <div className="figma-node node-services-vector_5-296-898">
-        <img className="figma-vec-desktop node-services-vector_5-296-898-vec-d" src="/generated-assets/vectors/296_898.png" alt="Vector 5" />
-        <img className="figma-vec-mobile node-services-vector_5-296-898-vec-m" src="/generated-assets/vectors/677_2254.png" alt="Vector 5" />
+        <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-vector_5-296-898-vec-d" src="/generated-assets/vectors/296_898.png" alt="Vector 5" />
+        <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-vector_5-296-898-vec-m" src="/generated-assets/vectors/677_2254.png" alt="Vector 5" />
       </div>
       <div className="figma-node node-services-rectangle_130-296-914" title={"Rectangle 130 (296:914)"} />
       <div className="figma-node node-services-rectangle_131-296-925" title={"Rectangle 131 (296:925)"} />
@@ -141,8 +133,12 @@ export default function ServiceCard({
       <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-_-_-_-296-931" title={approachItems[1]?.description}>{approachItems[1]?.description}</p>
       <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-_100-_-_-296-933" title={approachItems[2]?.description}>{approachItems[2]?.description}</p>
       <div className="figma-node node-services-subtract-340-359" title={"Subtract (340:359)"}>
-        <img className="figma-vec-desktop node-services-subtract-340-359-vec-d" src={subtractVec.desktop || "/generated-assets/vectors/340_359.webp"} alt={"Subtract"} />
-        <img className="figma-vec-mobile node-services-subtract-340-359-vec-m" src={subtractVec.mobile || "/generated-assets/vectors/681_2388.webp"} alt={"Subtract"} />
+        {unifiedResultImageSrc ? (
+          <>
+            <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-subtract-340-359-vec-d" src={unifiedResultImageSrc} alt={"Результат услуги"} />
+            <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-subtract-340-359-vec-m" src={unifiedResultImageSrc} alt={"Результат услуги"} />
+          </>
+        ) : null}
       </div>
       <p className="figma-node node-services-1-296-947" title={numbers[0]}>{numbers[0]}</p>
       <p className="figma-node node-services-2-296-948" title={numbers[1]}>{numbers[1]}</p>
@@ -158,7 +154,7 @@ export default function ServiceCard({
           className="figma-node node-services-rectangle_116-296-950"
           title={"Изображение оборудования"}
           style={{
-            backgroundImage: images[0] ? `url("${images[0]}")` : undefined,
+            backgroundImage: images[0] ? `url("${images[0]}")` : "none",
             left: "calc(730 * var(--figma-scale))",
             top: "calc(1508 * var(--figma-scale))",
             width: "calc(640 * var(--figma-scale))",
@@ -171,9 +167,9 @@ export default function ServiceCard({
       ) : (
         <EquipmentImageCarousel variant="desktop" images={images} />
       )}
-      <div className="figma-node node-services-frame_35-296-953" title={buttonLabel} {...buttonProps}>
-        <p className="figma-node node-services-frame_35-296-954" title={buttonLabel}>{buttonLabel}</p>
-      </div>
+      <a className="figma-node node-services-frame_35-296-953" title={effectiveButtonLabel} {...buttonProps}>
+        <p className="figma-node node-services-frame_35-296-954" title={effectiveButtonLabel}>{effectiveButtonLabel}</p>
+      </a>
       <p className="figma-node node-services--_-_-_-_-_-_-_-_-296-955" title={toolsDescription}>{toolsDescription}</p>
       <p className="figma-node node-services--_-_-296-956" title={"\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0438 \u043e\u0431\u043e\u0440\u0443\u0434\u043e\u0432\u0430\u043d\u0438\u0435 (296:956)"}>{"\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b \u0438 \u043e\u0431\u043e\u0440\u0443\u0434\u043e\u0432\u0430\u043d\u0438\u0435"}</p>
     </>

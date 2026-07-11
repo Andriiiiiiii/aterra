@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCmsContent } from "../cms/CmsContentContext";
+import { formatContactsText } from "../cms/cmsAdapters";
 import MobileDrawerMenu from "../components/navigation/MobileDrawerMenu";
 import YandexLocationMap from "../components/maps/YandexLocationMap";
+import ContactBackdrop from "../components/contacts/ContactBackdrop";
 import {
+  getButtonLikeProps,
   navigateToBrandPage,
   scrollToPageBottom,
   scrollToPageTop,
@@ -13,6 +17,8 @@ import SiteHeader from "./SiteHeader";
 export default function EquipmentMobileV2Scene() {
   const rootRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { contacts } = useCmsContent();
+  const contactsText = formatContactsText(contacts);
 
   useEffect(() => {
     document.body.style.removeProperty("overflow-y");
@@ -37,36 +43,36 @@ export default function EquipmentMobileV2Scene() {
       <main className="figma-page figma-mobile-page">
         <div ref={rootRef} data-figma-mode="mobile" className="figma-root figma-node figma-equipment-mobile-root scene-root-880-1905" title={"equipment (880:1905)"}>
           <SiteHeader />
-        <div className="figma-node node-equipment-image_41-880-1906" title={"image 41 (880:1906)"} />
+        <ContactBackdrop className="node-equipment-image_41-880-1906" title="image 41 (880:1906)" />
         <div className="figma-node node-equipment-photo_2026-04-10_12-04-50-photoroom_1-880-1907" title={"photo_2026-04-10_12-04-50-Photoroom 1 (880:1907)"} />
         <div className="figma-node node-equipment-rectangle_159-880-1908" title={"Rectangle 159 (880:1908)"} />
         <div className="figma-node node-equipment-mask_group-880-1909" title={"Mask group (880:1909)"}>
-          <img className="figma-vec-desktop node-equipment-mask_group-880-1909-vec-d" src="/generated-assets/vectors/880_1909.png" alt={"Mask group"} />
-          <img className="figma-vec-mobile node-equipment-mask_group-880-1909-vec-m" src="/generated-assets/vectors/880_1450.png" alt={"Mask group"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-mask_group-880-1909-vec-d" src="/generated-assets/vectors/880_1909.png" alt={"Mask group"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-mask_group-880-1909-vec-m" src="/generated-assets/vectors/880_1450.png" alt={"Mask group"} />
         </div>
         <div className="figma-node node-equipment-subtract-880-1912" title={"Subtract (880:1552)"}>
-          <img className="figma-node node-equipment-subtract-880-1912-substrate" src="/generated-assets/table-2-substrate.png" alt={"Subtract"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-subtract-880-1912-substrate" src="/generated-assets/table-2-substrate.png" alt={"Subtract"} />
         </div>
         <div className="figma-node node-equipment-subtract-880-1917" title={"Subtract (880:1917)"}>
-          <img className="figma-vec-desktop node-equipment-subtract-880-1917-vec-d" src="/generated-assets/vectors/880_1917.png" alt={"Subtract"} />
-          <img className="figma-vec-mobile node-equipment-subtract-880-1917-vec-m" src="/generated-assets/vectors/880_1542.png" alt={"Subtract"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-subtract-880-1917-vec-d" src="/generated-assets/vectors/880_1917.png" alt={"Subtract"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-subtract-880-1917-vec-m" src="/generated-assets/vectors/880_1542.png" alt={"Subtract"} />
         </div>
-        <img className="figma-node node-equipment-vector_7-880-1922" title={"Vector 7 (880:1922)"} src="/generated-assets/vectors/880_1922.png" alt={"Vector 7"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_7-880-1922" title={"Vector 7 (880:1922)"} src="/generated-assets/vectors/880_1922.png" alt={"Vector 7"} />
         <div className="figma-node node-equipment-group_18-880-1923" title={"Group 18 (880:1923)"}>
           <div className="figma-node node-equipment-group_18-accdee97-2d0b-402d-8b8a-a52e2f062d76-photoroom_1-880-1924" title={"accdee97-2d0b-402d-8b8a-a52e2f062d76-Photoroom 1 (880:1924)"} />
           <div className="figma-node node-equipment-group_18-rectangle_174-880-1925" title={"Rectangle 174 (880:1925)"} />
         </div>
         <div className="figma-node node-equipment-rectangle_170-880-1926" title={"Rectangle 170 (880:1926)"} />
-        <img className="figma-node node-equipment-vector_8-880-1927" title={"Vector 8 (880:1927)"} src="/generated-assets/vectors/880_1927.png" alt={"Vector 8"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_8-880-1927" title={"Vector 8 (880:1927)"} src="/generated-assets/vectors/880_1927.png" alt={"Vector 8"} />
         <div className="figma-node node-equipment-photo_2026-04-10_12-04-50_1-880-1928" title={"photo_2026-04-10_12-04-50 1 (880:1928)"} />
         <div className="figma-node node-equipment-rectangle_111-880-1929" title={"Rectangle 111 (880:1929)"} />
         <div className="figma-node node-equipment-vector_5-880-1930" title={"Vector 5 (880:1930)"}>
-          <img className="figma-vec-desktop node-equipment-vector_5-880-1930-vec-d" src="/generated-assets/vectors/880_1930.png" alt={"Vector 5"} />
-          <img className="figma-vec-mobile node-equipment-vector_5-880-1930-vec-m" src="/generated-assets/vectors/880_1456.png" alt={"Vector 5"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_5-880-1930-vec-d" src="/generated-assets/vectors/880_1930.png" alt={"Vector 5"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_5-880-1930-vec-m" src="/generated-assets/vectors/880_1456.png" alt={"Vector 5"} />
         </div>
         <div className="figma-node node-equipment-vector_6-880-1931" title={"Vector 6 (880:1931)"}>
-          <img className="figma-vec-desktop node-equipment-vector_6-880-1931-vec-d" src="/generated-assets/vectors/880_1931.png" alt={"Vector 6"} />
-          <img className="figma-vec-mobile node-equipment-vector_6-880-1931-vec-m" src="/generated-assets/vectors/880_1461.png" alt={"Vector 6"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_6-880-1931-vec-d" src="/generated-assets/vectors/880_1931.png" alt={"Vector 6"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_6-880-1931-vec-m" src="/generated-assets/vectors/880_1461.png" alt={"Vector 6"} />
         </div>
         <p className="figma-node node-equipment-880-1932" title={"Оборудование (880:1932)"}>{"Оборудование"}</p>
         <p className="figma-node node-equipment--_-_-_-_-_-_-_-_-_-_-_-_-_-_-880-1933" title={"Специализированное оборудование и технологии для снижения пластового давления, спуска обсадных колонн и зарезки боковых стволов (880:1933)"}>{"Специализированное оборудование и технологии для снижения пластового давления, спуска обсадных колонн и зарезки боковых стволов"}</p>
@@ -167,85 +173,85 @@ export default function EquipmentMobileV2Scene() {
         <p className="figma-node node-equipment-880-2028" title={"СПТ (880:2028)"}>{"СПТ"}</p>
         <p className="figma-node node-equipment--_-880-2029" title={"ключевое преимущество (880:2029)"}>{"ключевое преимущество"}</p>
         <p className="figma-node node-equipment-880-2073" title={"Контакты (880:2073)"}>{"Контакты"}</p>
-        <p className="figma-node node-equipment--79999999999_email-mail-ru_-tg12345_-_---_-_12-880-2074" title={"+79999999999 email@mail.ru @tg12345 ул. Такая-то, д. 12 (880:2074)"}>{"+79999999999\n\nemail@mail.ru\n\n@tg12345\n\nул. Такая-то, д. 12"}</p>
+        <p className="figma-node node-equipment--79999999999_email-mail-ru_-tg12345_-_---_-_12-880-2074" title={contactsText}>{contactsText}</p>
         <YandexLocationMap className="figma-node node-equipment-rectangle_127-880-2075" title={"Rectangle 127 (880:2075)"} />
         <div className="figma-node node-equipment-rectangle_126-880-2076" title={"Rectangle 126 (880:2076)"} />
         <div
           className="figma-node node-equipment-frame_40-880-2077"
           title={"Frame 40 (880:2077)"}
-          onClick={scrollToPageTop}
+          {...getButtonLikeProps(scrollToPageTop, { label: "Наверх" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-equipment-frame_40-880-2078" title={"Наверх (880:2078)"}>{"Наверх"}</p>
         </div>
         <div className="figma-node node-equipment-group_17-880-2079" title={"Group 17 (880:2079)"}>
-          <img className="figma-vec-desktop node-equipment-group_17-880-2079-vec-d" src="/generated-assets/vectors/880_2079.png" alt={"Group 17"} />
-          <img className="figma-vec-mobile node-equipment-group_17-880-2079-vec-m" src="/generated-assets/vectors/880_1773.png" alt={"Group 17"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-group_17-880-2079-vec-d" src="/generated-assets/vectors/880_2079.png" alt={"Group 17"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-group_17-880-2079-vec-m" src="/generated-assets/vectors/880_1773.png" alt={"Group 17"} />
         </div>
         <div className="figma-node node-equipment-aef068dd-0a3d-4ffb-b5f8-753652dab43c-photoroom_1-880-2086" title={"aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom 1 (880:2086)"} />
         <div className="figma-node node-equipment-aef068dd-0a3d-4ffb-b5f8-753652dab43c-photoroom_2-880-2087" title={"aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom 2 (880:2087)"} />
         <div className="figma-node node-equipment-aef068dd-0a3d-4ffb-b5f8-753652dab43c-photoroom_3-880-2088" title={"aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom 3 (880:2088)"} />
         <div className="figma-node node-equipment-aef068dd-0a3d-4ffb-b5f8-753652dab43c-photoroom_4-880-2089" title={"aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom 4 (880:2089)"} />
-        <img className="figma-node node-equipment-vector_38-880-2090" title={"Vector 38 (880:2090)"} src="/generated-assets/vectors/880_2090.png" alt={"Vector 38"} />
-        <img className="figma-node node-equipment-vector_39-880-2091" title={"Vector 39 (880:2091)"} src="/generated-assets/vectors/880_2091.png" alt={"Vector 39"} />
-        <img className="figma-node node-equipment-vector_40-880-2092" title={"Vector 40 (880:2092)"} src="/generated-assets/vectors/880_2092.png" alt={"Vector 40"} />
-        <img className="figma-node node-equipment-vector_41-880-2093" title={"Vector 41 (880:2093)"} src="/generated-assets/vectors/880_2093.png" alt={"Vector 41"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_38-880-2090" title={"Vector 38 (880:2090)"} src="/generated-assets/vectors/880_2090.png" alt={"Vector 38"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_39-880-2091" title={"Vector 39 (880:2091)"} src="/generated-assets/vectors/880_2091.png" alt={"Vector 39"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_40-880-2092" title={"Vector 40 (880:2092)"} src="/generated-assets/vectors/880_2092.png" alt={"Vector 40"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_41-880-2093" title={"Vector 41 (880:2093)"} src="/generated-assets/vectors/880_2093.png" alt={"Vector 41"} />
         <div className="figma-node node-equipment-vector_48-880-2094" title={"Vector 48 (880:2094)"}>
-          <img className="figma-vec-desktop node-equipment-vector_48-880-2094-vec-d" src="/generated-assets/vectors/880_2094.png" alt={"Vector 48"} />
-          <img className="figma-vec-mobile node-equipment-vector_48-880-2094-vec-m" src="/generated-assets/vectors/880_1535.png" alt={"Vector 48"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_48-880-2094-vec-d" src="/generated-assets/vectors/880_2094.png" alt={"Vector 48"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_48-880-2094-vec-m" src="/generated-assets/vectors/880_1535.png" alt={"Vector 48"} />
         </div>
         <div className="figma-node node-equipment-vector_49-880-2095" title={"Vector 49 (880:2095)"}>
-          <img className="figma-vec-desktop node-equipment-vector_49-880-2095-vec-d" src="/generated-assets/vectors/880_2095.png" alt={"Vector 49"} />
-          <img className="figma-vec-mobile node-equipment-vector_49-880-2095-vec-m" src="/generated-assets/vectors/880_1541.png" alt={"Vector 49"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_49-880-2095-vec-d" src="/generated-assets/vectors/880_2095.png" alt={"Vector 49"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_49-880-2095-vec-m" src="/generated-assets/vectors/880_1541.png" alt={"Vector 49"} />
         </div>
         <div className="figma-node node-equipment-vector_50-880-2096" title={"Vector 50 (880:2096)"}>
-          <img className="figma-vec-desktop node-equipment-vector_50-880-2096-vec-d" src="/generated-assets/vectors/880_2096.png" alt={"Vector 50"} />
-          <img className="figma-vec-mobile node-equipment-vector_50-880-2096-vec-m" src="/generated-assets/vectors/880_1540.png" alt={"Vector 50"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_50-880-2096-vec-d" src="/generated-assets/vectors/880_2096.png" alt={"Vector 50"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_50-880-2096-vec-m" src="/generated-assets/vectors/880_1540.png" alt={"Vector 50"} />
         </div>
         <div className="figma-node node-equipment-vector_52-880-2098" title={"Vector 52 (880:2098)"}>
-          <img className="figma-vec-desktop node-equipment-vector_52-880-2098-vec-d" src="/generated-assets/vectors/880_2098.png" alt={"Vector 52"} />
-          <img className="figma-vec-mobile node-equipment-vector_52-880-2098-vec-m" src="/generated-assets/vectors/880_1462.png" alt={"Vector 52"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_52-880-2098-vec-d" src="/generated-assets/vectors/880_2098.png" alt={"Vector 52"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_52-880-2098-vec-m" src="/generated-assets/vectors/880_1462.png" alt={"Vector 52"} />
         </div>
         <div className="figma-node node-equipment-vector_53-880-2099" title={"Vector 53 (880:2099)"}>
-          <img className="figma-vec-desktop node-equipment-vector_53-880-2099-vec-d" src="/generated-assets/vectors/880_2099.png" alt={"Vector 53"} />
-          <img className="figma-vec-mobile node-equipment-vector_53-880-2099-vec-m" src="/generated-assets/vectors/880_1536.png" alt={"Vector 53"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_53-880-2099-vec-d" src="/generated-assets/vectors/880_2099.png" alt={"Vector 53"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_53-880-2099-vec-m" src="/generated-assets/vectors/880_1536.png" alt={"Vector 53"} />
         </div>
         <div className="figma-node node-equipment-vector_54-880-2100" title={"Vector 54 (880:2100)"}>
-          <img className="figma-vec-desktop node-equipment-vector_54-880-2100-vec-d" src="/generated-assets/vectors/880_2100.png" alt={"Vector 54"} />
-          <img className="figma-vec-mobile node-equipment-vector_54-880-2100-vec-m" src="/generated-assets/vectors/880_1537.png" alt={"Vector 54"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_54-880-2100-vec-d" src="/generated-assets/vectors/880_2100.png" alt={"Vector 54"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_54-880-2100-vec-m" src="/generated-assets/vectors/880_1537.png" alt={"Vector 54"} />
         </div>
         <div className="figma-node node-equipment-group_19-880-2101" title={"Group 19 (880:2101)"}>
           <div className="figma-node node-equipment-group_19-d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-photoroom_1-880-2102" title={"d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom 1 (880:2102)"} />
           <div className="figma-node node-equipment-group_19-rectangle_159-880-2103" title={"Rectangle 159 (880:2103)"} />
         </div>
         <div className="figma-node node-equipment-vector_55-880-2104" title={"Vector 55 (880:2104)"}>
-          <img className="figma-vec-desktop node-equipment-vector_55-880-2104-vec-d" src="/generated-assets/vectors/880_2104.png" alt={"Vector 55"} />
-          <img className="figma-vec-mobile node-equipment-vector_55-880-2104-vec-m" src="/generated-assets/vectors/880_1538.png" alt={"Vector 55"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_55-880-2104-vec-d" src="/generated-assets/vectors/880_2104.png" alt={"Vector 55"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_55-880-2104-vec-m" src="/generated-assets/vectors/880_1538.png" alt={"Vector 55"} />
         </div>
         <div className="figma-node node-equipment-vector_57-880-2105" title={"Vector 57 (880:2105)"}>
-          <img className="figma-vec-desktop node-equipment-vector_57-880-2105-vec-d" src="/generated-assets/vectors/880_2105.png" alt={"Vector 57"} />
-          <img className="figma-vec-mobile node-equipment-vector_57-880-2105-vec-m" src="/generated-assets/vectors/880_1845.png" alt={"Vector 57"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_57-880-2105-vec-d" src="/generated-assets/vectors/880_2105.png" alt={"Vector 57"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_57-880-2105-vec-m" src="/generated-assets/vectors/880_1845.png" alt={"Vector 57"} />
         </div>
         <div className="figma-node node-equipment-vector_56-880-2106" title={"Vector 56 (880:2106)"}>
-          <img className="figma-vec-desktop node-equipment-vector_56-880-2106-vec-d" src="/generated-assets/vectors/880_2106.png" alt={"Vector 56"} />
-          <img className="figma-vec-mobile node-equipment-vector_56-880-2106-vec-m" src="/generated-assets/vectors/880_1539.png" alt={"Vector 56"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_56-880-2106-vec-d" src="/generated-assets/vectors/880_2106.png" alt={"Vector 56"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_56-880-2106-vec-m" src="/generated-assets/vectors/880_1539.png" alt={"Vector 56"} />
         </div>
-        <img className="figma-node node-equipment-vector_60-880-2107" title={"Vector 60 (880:2107)"} src="/generated-assets/vectors/880_2107.png" alt={"Vector 60"} />
-        <img className="figma-node node-equipment-vector_59-880-2108" title={"Vector 59 (880:2108)"} src="/generated-assets/vectors/880_2108.png" alt={"Vector 59"} />
-        <img className="figma-node node-equipment-vector_58-880-2109" title={"Vector 58 (880:2109)"} src="/generated-assets/vectors/880_2109.png" alt={"Vector 58"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_60-880-2107" title={"Vector 60 (880:2107)"} src="/generated-assets/vectors/880_2107.png" alt={"Vector 60"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_59-880-2108" title={"Vector 59 (880:2108)"} src="/generated-assets/vectors/880_2108.png" alt={"Vector 59"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_58-880-2109" title={"Vector 58 (880:2109)"} src="/generated-assets/vectors/880_2109.png" alt={"Vector 58"} />
         <div className="figma-node node-equipment-group_27-880-2110" title={"Group 27 (880:2110)"}>
           <div className="figma-node node-equipment-group_27-d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-photoroom_2-880-2111" title={"d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom 2 (880:2111)"} />
           <div className="figma-node node-equipment-group_27-rectangle_175-880-2112" title={"Rectangle 175 (880:2112)"} />
         </div>
         <div className="figma-node node-equipment-vector_61-880-2114" title={"Vector 61 (880:2114)"}>
-          <img className="figma-vec-desktop node-equipment-vector_61-880-2114-vec-d" src="/generated-assets/vectors/880_2114.png" alt={"Vector 61"} />
-          <img className="figma-vec-mobile node-equipment-vector_61-880-2114-vec-m" src="/generated-assets/vectors/880_1851.png" alt={"Vector 61"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-vector_61-880-2114-vec-d" src="/generated-assets/vectors/880_2114.png" alt={"Vector 61"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-vector_61-880-2114-vec-m" src="/generated-assets/vectors/880_1851.png" alt={"Vector 61"} />
         </div>
-        <img className="figma-node node-equipment-vector_64-880-2115" title={"Vector 64 (880:2115)"} src="/generated-assets/vectors/880_2115.png" alt={"Vector 64"} />
-        <img className="figma-node node-equipment-vector_63-880-2116" title={"Vector 63 (880:2116)"} src="/generated-assets/vectors/880_2116.png" alt={"Vector 63"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_64-880-2115" title={"Vector 64 (880:2115)"} src="/generated-assets/vectors/880_2115.png" alt={"Vector 64"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_63-880-2116" title={"Vector 63 (880:2116)"} src="/generated-assets/vectors/880_2116.png" alt={"Vector 63"} />
         <div className="figma-node node-equipment--_2_1-880-2117" title={"схема 2 1 (880:2117)"}>
-          <img className="figma-vec-desktop node-equipment--_2_1-880-2117-vec-d" src="/generated-assets/vectors/880_2117.png" alt={"схема 2 1"} />
-          <img className="figma-vec-mobile node-equipment--_2_1-880-2117-vec-m" src="/generated-assets/vectors/880_1593.png" alt={"схема 2 1"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment--_2_1-880-2117-vec-d" src="/generated-assets/vectors/880_2117.png" alt={"схема 2 1"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment--_2_1-880-2117-vec-m" src="/generated-assets/vectors/880_1593.png" alt={"схема 2 1"} />
         </div>
         <div className="figma-node node-equipment-rectangle_177-880-2292" title={"Rectangle 177 (880:2292)"} />
         <div className="figma-node node-equipment-rectangle_180-880-2293" title={"Rectangle 180 (880:2293)"} />
@@ -272,7 +278,7 @@ export default function EquipmentMobileV2Scene() {
         <div
           className="figma-node node-equipment-frame_30-880-2313"
           title={"Frame 30 (880:2313)"}
-          onClick={handleContactClick}
+          {...getButtonLikeProps(handleContactClick, { label: "Связаться" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-equipment-frame_30-880-2314" title={"Связаться (880:2314)"}>{"Связаться"}</p>
@@ -280,19 +286,19 @@ export default function EquipmentMobileV2Scene() {
         <div
           className="figma-node node-equipment-menu-880-1465"
           title={"Menu (880:1465)"}
-          onClick={handleMenuOpen}
+          {...getButtonLikeProps(handleMenuOpen, { label: "Открыть меню" })}
           style={{ cursor: "pointer" }}
         >
-          <img className="figma-node node-equipment-menu-vector_7-i880-1465-880-1275" title={"Vector 7 (I880:1465;880:1275)"} src="/generated-assets/vectors/I880_1465_880_1275.png" alt={"Vector 7"} />
-          <img className="figma-node node-equipment-menu-vector_8-i880-1465-880-1276" title={"Vector 8 (I880:1465;880:1276)"} src="/generated-assets/vectors/I880_1465_880_1276.png" alt={"Vector 8"} />
-          <img className="figma-node node-equipment-menu-vector_9-i880-1465-880-1277" title={"Vector 9 (I880:1465;880:1277)"} src="/generated-assets/vectors/I880_1465_880_1277.png" alt={"Vector 9"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-menu-vector_7-i880-1465-880-1275" title={"Vector 7 (I880:1465;880:1275)"} src="/generated-assets/vectors/I880_1465_880_1275.png" alt={"Vector 7"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-menu-vector_8-i880-1465-880-1276" title={"Vector 8 (I880:1465;880:1276)"} src="/generated-assets/vectors/I880_1465_880_1276.png" alt={"Vector 8"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-menu-vector_9-i880-1465-880-1277" title={"Vector 9 (I880:1465;880:1277)"} src="/generated-assets/vectors/I880_1465_880_1277.png" alt={"Vector 9"} />
         </div>
         <div className="figma-node node-equipment-rectangle_182-880-1486" title={"Rectangle 182 (880:1486)"} />
         <div className="figma-node node-equipment-subtract-880-1547" title={"Subtract (880:1547)"}>
-          <img className="figma-node node-equipment-subtract-880-1547-substrate" src="/generated-assets/table-3-substrate.png" alt={"Subtract"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-subtract-880-1547-substrate" src="/generated-assets/table-3-substrate.png" alt={"Subtract"} />
         </div>
         <div className="figma-node node-equipment-group_26-880-1569" title={"Group 26 (880:1569)"}>
-          <img className="figma-node node-equipment-group_26-subtract-880-1570" title={"Subtract (880:1570)"} src="/generated-assets/vectors/880_1570.png" alt={"Subtract"} />
+          <img loading="lazy" decoding="async" className="figma-node node-equipment-group_26-subtract-880-1570" title={"Subtract (880:1570)"} src="/generated-assets/vectors/880_1570.png" alt={"Subtract"} />
           <p className="figma-node node-equipment-group_26-880-1575" title={"оборудование (880:1575)"}>{"оборудование"}</p>
           <p className="figma-node node-equipment-group_26--_-880-1576" title={"Катушка герметизирующая (880:1576)"}>{"Катушка герметизирующая"}</p>
           <p className="figma-node node-equipment-group_26--_-_-_89_l-4000_-880-1577" title={"Ведущая труба УБТ 89 L-4000 мм (880:1577)"}>{"Ведущая труба УБТ 89 L-4000 мм"}</p>
@@ -339,29 +345,29 @@ export default function EquipmentMobileV2Scene() {
         <p className="figma-node node-equipment-60-880-1819" title={"60 (880:1819)"}>{"60"}</p>
         <p className="figma-node node-equipment-250-880-1820" title={"250 (880:1820)"}>{"250"}</p>
         <p className="figma-node node-equipment-40000-880-1821" title={"40000 (880:1821)"}>{"40000"}</p>
-        <img className="figma-node node-equipment-vector_130-880-1837" title={"Vector 130 (880:1837)"} src="/generated-assets/vectors/880_1837.png" alt={"Vector 130"} />
-        <img className="figma-node node-equipment-vector_131-880-1838" title={"Vector 131 (880:1838)"} src="/generated-assets/vectors/880_1838.png" alt={"Vector 131"} />
-        <img className="figma-node node-equipment-vector_132-880-1839" title={"Vector 132 (880:1839)"} src="/generated-assets/vectors/880_1839.png" alt={"Vector 132"} />
-        <img className="figma-node node-equipment-vector_133-880-1840" title={"Vector 133 (880:1840)"} src="/generated-assets/vectors/880_1840.png" alt={"Vector 133"} />
-        <img className="figma-node node-equipment-vector_134-880-1841" title={"Vector 134 (880:1841)"} src="/generated-assets/vectors/880_1841.png" alt={"Vector 134"} />
-        <img className="figma-node node-equipment-vector_135-880-1842" title={"Vector 135 (880:1842)"} src="/generated-assets/vectors/880_1842.png" alt={"Vector 135"} />
-        <img className="figma-node node-equipment-vector_138-880-1843" title={"Vector 138 (880:1843)"} src="/generated-assets/vectors/880_1843.png" alt={"Vector 138"} />
-        <img className="figma-node node-equipment-vector_139-880-1844" title={"Vector 139 (880:1844)"} src="/generated-assets/vectors/880_1844.png" alt={"Vector 139"} />
-        <img className="figma-node node-equipment-vector_136-880-1846" title={"Vector 136 (880:1846)"} src="/generated-assets/vectors/880_1846.png" alt={"Vector 136"} />
-        <img className="figma-node node-equipment-vector_137-880-1847" title={"Vector 137 (880:1847)"} src="/generated-assets/vectors/880_1847.png" alt={"Vector 137"} />
-        <img className="figma-node node-equipment-vector_140-880-1852" title={"Vector 140 (880:1852)"} src="/generated-assets/vectors/880_1852.png" alt={"Vector 140"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_130-880-1837" title={"Vector 130 (880:1837)"} src="/generated-assets/vectors/880_1837.png" alt={"Vector 130"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_131-880-1838" title={"Vector 131 (880:1838)"} src="/generated-assets/vectors/880_1838.png" alt={"Vector 131"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_132-880-1839" title={"Vector 132 (880:1839)"} src="/generated-assets/vectors/880_1839.png" alt={"Vector 132"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_133-880-1840" title={"Vector 133 (880:1840)"} src="/generated-assets/vectors/880_1840.png" alt={"Vector 133"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_134-880-1841" title={"Vector 134 (880:1841)"} src="/generated-assets/vectors/880_1841.png" alt={"Vector 134"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_135-880-1842" title={"Vector 135 (880:1842)"} src="/generated-assets/vectors/880_1842.png" alt={"Vector 135"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_138-880-1843" title={"Vector 138 (880:1843)"} src="/generated-assets/vectors/880_1843.png" alt={"Vector 138"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_139-880-1844" title={"Vector 139 (880:1844)"} src="/generated-assets/vectors/880_1844.png" alt={"Vector 139"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_136-880-1846" title={"Vector 136 (880:1846)"} src="/generated-assets/vectors/880_1846.png" alt={"Vector 136"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_137-880-1847" title={"Vector 137 (880:1847)"} src="/generated-assets/vectors/880_1847.png" alt={"Vector 137"} />
+        <img loading="lazy" decoding="async" className="figma-node node-equipment-vector_140-880-1852" title={"Vector 140 (880:1852)"} src="/generated-assets/vectors/880_1852.png" alt={"Vector 140"} />
         <div
           className="figma-node node-equipment-logo-880-2315"
           title={"logo (880:2315)"}
-          onClick={navigateToBrandPage}
+          {...getButtonLikeProps(navigateToBrandPage, { label: "На главную" })}
           style={{ cursor: "pointer" }}
         >
-          <img className="figma-vec-desktop node-equipment-logo-880-2315-vec-d" src="/generated-assets/vectors/880_2315.png" alt={"logo"} />
-          <img className="figma-vec-mobile node-equipment-logo-880-2315-vec-m" src="/generated-assets/vectors/880_1853.png" alt={"logo"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-logo-880-2315-vec-d" src="/generated-assets/vectors/880_2315.png" alt={"logo"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-logo-880-2315-vec-m" src="/generated-assets/vectors/880_1853.png" alt={"logo"} />
         </div>
         <div className="figma-node node-equipment-group_41-880-2341" title={"Group 41 (880:2341)"}>
-          <img className="figma-vec-desktop node-equipment-group_41-880-2341-vec-d" src="/generated-assets/vectors/880_2341.png" alt={"Group 41"} />
-          <img className="figma-vec-mobile node-equipment-group_41-880-2341-vec-m" src="/generated-assets/vectors/880_1879.png" alt={"Group 41"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-equipment-group_41-880-2341-vec-d" src="/generated-assets/vectors/880_2341.png" alt={"Group 41"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-equipment-group_41-880-2341-vec-m" src="/generated-assets/vectors/880_1879.png" alt={"Group 41"} />
         </div>
         </div>
       </main>

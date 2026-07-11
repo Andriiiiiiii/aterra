@@ -1,7 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCmsContent } from "../cms/CmsContentContext";
-import { buildPartnerLogos } from "../cms/cmsAdapters";
-import { navigateToService, scrollToPageTop } from "../components/navigation/navigationUtils";
+import { buildPartnerLogos, formatContactsText } from "../cms/cmsAdapters";
+import {
+  getButtonLikeProps,
+  navigateToService,
+  scrollToPageTop,
+} from "../components/navigation/navigationUtils";
 import { getVisibleServices } from "../cms/useHomeServicesBindings";
 import useFigmaScale from "../hooks/useFigmaScale";
 import useMediaQuery from "../hooks/useMediaQuery";
@@ -10,6 +14,7 @@ import "./aboutscene.css";
 import SiteHeader from "./SiteHeader";
 import TeamMemberCard from "../components/about/TeamMemberCard";
 import YandexLocationMap from "../components/maps/YandexLocationMap";
+import ContactBackdrop from "../components/contacts/ContactBackdrop";
 
 const defaultPartnerLogos = [
   {
@@ -136,11 +141,6 @@ const CERT_CARD_STEP = 255;
 // Mobile: card width=157, gap=20 -> step=177, 2 cards visible at a time
 const CERT_CARD_STEP_MOBILE = 177;
 const CERT_CARDS_VISIBLE_MOBILE = 2;
-// Width of expanded info panel in figma units
-const CERT_PANEL_WIDTH_DESKTOP = 385;
-// Mobile panel = card width (157), shift = one step (177)
-const CERT_PANEL_WIDTH_MOBILE = 157;
-const CERT_PANEL_SHIFT_MOBILE = 177;
 const CERT_DESKTOP_BASE_POSITIONS = [0, 255, 529, 779, 1029, 1279];
 const CERT_MOBILE_BASE_POSITIONS = [0, 177, 354, 531, 708, 885];
 const CERT_DESKTOP_CARD_WIDTHS = [235, 254, 230, 230, 230, 230];
@@ -161,9 +161,12 @@ export default function AboutScene() {
   const rootRef = useRef(null);
   const partnersTrackRef = useRef(null);
   const partnersStripRef = useRef(null);
-  const { partners, teamMembers, certificates, services } = useCmsContent();
+  const { contacts, partners, teamMembers, certificates, services } = useCmsContent();
+  const visibleTeamMembers = teamMembers.filter((member) => member.photoSrc || member.photoClass);
+  const visibleCertificates = certificates.filter((certificate) => certificate.imageSrc);
+  const contactsText = formatContactsText(contacts);
   const footerServiceLinks = getVisibleServices(services ?? []);
-  const TEAM_CARDS_TOTAL = teamMembers.length;
+  const TEAM_CARDS_TOTAL = visibleTeamMembers.length;
   const TEAM_CARDS_VISIBLE_DESKTOP = 3;
   const TEAM_CARDS_VISIBLE_MOBILE = 1;
   const TEAM_CARD_STEP_DESKTOP = 407;
@@ -182,10 +185,11 @@ export default function AboutScene() {
     ? Math.min(teamCarouselOffset * TEAM_CARD_STEP_MOBILE, Math.max(0, TEAM_CARDS_TOTAL * TEAM_CARD_STEP_MOBILE - TEAM_CAROUSEL_WIDTH_MOBILE))
     : teamCarouselOffset * TEAM_CARD_STEP_DESKTOP;
   const certCardStep = isMobile ? CERT_CARD_STEP_MOBILE : CERT_CARD_STEP;
-  const certCardsTotal = certificates.length;
-  const certCardMaxOffset = isMobile
-    ? certCardsTotal - CERT_CARDS_VISIBLE_MOBILE
-    : certCardsTotal - CERT_CARDS_VISIBLE_DESKTOP;
+  const certCardsTotal = visibleCertificates.length;
+  const certCardMaxOffset = Math.max(
+    0,
+    certCardsTotal - (isMobile ? CERT_CARDS_VISIBLE_MOBILE : CERT_CARDS_VISIBLE_DESKTOP),
+  );
   const certBasePositions = isMobile ? CERT_MOBILE_BASE_POSITIONS : CERT_DESKTOP_BASE_POSITIONS;
   const certFallbackCardWidth = isMobile ? CERT_CARD_WIDTH_MOBILE : CERT_CARD_WIDTH_DESKTOP_FALLBACK;
   const certLastBaseLeft = certBasePositions[certCardsTotal - 1] ?? Math.max(0, certCardsTotal - 1) * certCardStep;
@@ -193,9 +197,6 @@ export default function AboutScene() {
     isMobile ? 1165 : 1509,
     certLastBaseLeft + certFallbackCardWidth,
   );
-  const certTrackWidth = selectedCertIndex !== null
-    ? certBaseTrackWidth + (isMobile ? CERT_PANEL_SHIFT_MOBILE : CERT_PANEL_WIDTH_DESKTOP) + 20
-    : certBaseTrackWidth;
   usePartnersMarquee({
     rootRef,
     trackRef: partnersTrackRef,
@@ -203,6 +204,17 @@ export default function AboutScene() {
     mode: isMobile ? "mobile" : "desktop",
     baseSpeedPxPerSecond: 96,
   });
+
+  useEffect(() => {
+    setTeamCarouselOffset((current) => Math.min(current, teamCardMaxOffset));
+  }, [teamCardMaxOffset]);
+
+  useEffect(() => {
+    setCertCarouselOffset((current) => Math.min(current, certCardMaxOffset));
+    setSelectedCertIndex((current) => (
+      current !== null && current >= certCardsTotal ? null : current
+    ));
+  }, [certCardMaxOffset, certCardsTotal]);
 
   const handleTeamSlideStep = (direction) => {
     setTeamCarouselOffset((prev) => Math.max(0, Math.min(teamCardMaxOffset, prev + direction)));
@@ -218,10 +230,9 @@ export default function AboutScene() {
       <div ref={rootRef} data-figma-mode={isMobile ? "mobile" : "desktop"} className="figma-root figma-node figma-about-root scene-root-336-77" title={"about (336:77)"}>
         <SiteHeader />
         <div className="figma-node node-about-photo_2026-04-10_12-04-50_1-336-153" title={"photo_2026-04-10_12-04-50 1 (336:153)"} />
-        <div className="figma-node node-about-image_41-669-467" title={"image 41 (669:467)"} />
-        <div className="figma-node node-about-image_41-669-467-gradient" aria-hidden="true" />
-        <img className="figma-node node-about-subtract-336-180" title={"Subtract (336:180)"} src={isMobile ? "/generated-assets/Subtract-about.png" : "/generated-assets/Subtract-about-desk.png"} alt={"Subtract"} />
-        <img className="figma-node node-about-vector_34-338-251" title={"Vector 34 (338:251)"} src="/generated-assets/vectors/338_251.png" alt={"Vector 34"} />
+        <ContactBackdrop className="node-about-image_41-669-467" title="image 41 (669:467)" />
+        <img loading="lazy" decoding="async" className="figma-node node-about-subtract-336-180" title={"Subtract (336:180)"} src={isMobile ? "/generated-assets/optimized/about-hero-mobile.webp" : "/generated-assets/optimized/about-hero-desktop.webp"} alt={"Subtract"} />
+        <img loading="lazy" decoding="async" className="figma-node node-about-vector_34-338-251" title={"Vector 34 (338:251)"} src="/generated-assets/optimized/about-timeline.webp" alt={"Vector 34"} />
         <div className="figma-node node-about-group_14-337-247" title={"Group 14 (337:247)"}>
           <div className="figma-node node-about-group_14-20210406_080333-photoroom_1-337-244" title={"20210406_080333-Photoroom 1 (337:244)"} />
         </div>
@@ -245,7 +256,7 @@ export default function AboutScene() {
             className="team-carousel-track"
             style={{ transform: `translateX(calc(-${teamCarouselTranslate} * var(--figma-scale)))`, transition: "transform 0.35s ease" }}
           >
-            {teamMembers.map((member, idx) => (
+            {visibleTeamMembers.map((member, idx) => (
               <TeamMemberCard
                 key={member.id}
                 photoClassName={`figma-node ${member.photoClass}`}
@@ -264,7 +275,7 @@ export default function AboutScene() {
           <div ref={partnersTrackRef} className="partners-marquee__track">
             <div ref={partnersStripRef} className="partners-marquee__strip" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`${logo.alt}-${logoIndex}`}
                   className="figma-node partners-marquee__logo"
                   title={logo.title ?? logo.alt}
@@ -281,7 +292,7 @@ export default function AboutScene() {
             </div>
             <div className="partners-marquee__strip" aria-hidden="true" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`${logo.alt}-${logoIndex}-duplicate`}
                   className="figma-node partners-marquee__logo"
                   title={logo.title ?? logo.alt}
@@ -300,49 +311,33 @@ export default function AboutScene() {
           </div>
           {false && (
             <>
-              <img className="figma-node node-about-group_6-logo-337-197" title={"LOGO (337:197)"} src="/generated-assets/vectors/337_197.png" alt={"LOGO"} />
-              <img className="figma-node node-about-group_6-vector-337-198" title={"Vector (337:198)"} src="/generated-assets/vectors/337_198.png" alt={"Vector"} />
-              <img className="figma-node node-about-group_6-logo_company-337-199" title={"LOGO company (337:199)"} src="/generated-assets/vectors/337_199.png" alt={"LOGO company"} />
-              <img className="figma-node node-about-group_6-logocompany-337-200" title={"logocompany (337:200)"} src="/generated-assets/vectors/337_200.png" alt={"logocompany"} />
-              <img className="figma-node node-about-group_6-loogle-337-201" title={"Loogle (337:201)"} src="/generated-assets/vectors/337_201.png" alt={"Loogle"} />
-              <img className="figma-node node-about-group_6-vector-337-202" title={"Vector (337:202)"} src="/generated-assets/vectors/337_202.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-logo-337-197" title={"LOGO (337:197)"} src="/generated-assets/vectors/337_197.png" alt={"LOGO"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-vector-337-198" title={"Vector (337:198)"} src="/generated-assets/vectors/337_198.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-logo_company-337-199" title={"LOGO company (337:199)"} src="/generated-assets/vectors/337_199.png" alt={"LOGO company"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-logocompany-337-200" title={"logocompany (337:200)"} src="/generated-assets/vectors/337_200.png" alt={"logocompany"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-loogle-337-201" title={"Loogle (337:201)"} src="/generated-assets/vectors/337_201.png" alt={"Loogle"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-vector-337-202" title={"Vector (337:202)"} src="/generated-assets/vectors/337_202.png" alt={"Vector"} />
               <div className="figma-node node-about-group_6-group_5-337-203" title={"Group 5 (337:203)"}>
-                <img className="figma-node node-group_6-group_5-logofy-337-204" title={"Logofy (337:204)"} src="/generated-assets/vectors/337_204.png" alt={"Logofy"} />
-                <img className="figma-node node-group_6-group_5-vector-337-205" title={"Vector (337:205)"} src="/generated-assets/vectors/337_205.png" alt={"Vector"} />
-                <img className="figma-node node-group_6-group_5-vector-337-206" title={"Vector (337:206)"} src="/generated-assets/vectors/337_206.png" alt={"Vector"} />
+                <img loading="lazy" decoding="async" className="figma-node node-group_6-group_5-logofy-337-204" title={"Logofy (337:204)"} src="/generated-assets/vectors/337_204.png" alt={"Logofy"} />
+                <img loading="lazy" decoding="async" className="figma-node node-group_6-group_5-vector-337-205" title={"Vector (337:205)"} src="/generated-assets/vectors/337_205.png" alt={"Vector"} />
+                <img loading="lazy" decoding="async" className="figma-node node-group_6-group_5-vector-337-206" title={"Vector (337:206)"} src="/generated-assets/vectors/337_206.png" alt={"Vector"} />
               </div>
-              <img className="figma-node node-about-group_6-vector-337-207" title={"Vector (337:207)"} src="/generated-assets/vectors/337_207.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-about-group_6-vector-337-207" title={"Vector (337:207)"} src="/generated-assets/vectors/337_207.png" alt={"Vector"} />
             </>
           )}
         </div>
         <div className="cert-carousel-wrapper">
           <div
-            className={`cert-carousel-track${selectedCertIndex !== null ? (isMobile ? " cert-track--expanded-mobile" : " cert-track--expanded-desktop") : ""}`}
+            className="cert-carousel-track"
             style={{
-              width: `calc(${certTrackWidth} * var(--figma-scale))`,
+              width: `calc(${certBaseTrackWidth} * var(--figma-scale))`,
               transform: `translateX(calc(${-certCarouselOffset} * ${certCardStep} * var(--figma-scale)))`,
               transition: "transform 0.35s ease",
             }}
           >
-            {certificates.map((cert, idx) => {
+            {visibleCertificates.map((cert, idx) => {
               const certStep = isMobile ? CERT_CARD_STEP_MOBILE : CERT_CARD_STEP;
-              const cardsVisible = isMobile ? CERT_CARDS_VISIBLE_MOBILE : CERT_CARDS_VISIBLE_DESKTOP;
               const baseLeft = certBasePositions[idx] ?? idx * certStep;
-              const rightmostVisible = certCarouselOffset + cardsVisible - 1;
-              // Mobile: only rightmost opens left; Desktop: two rightmost open left
-              const isPanelLeft = selectedCertIndex !== null && (
-                isMobile
-                  ? selectedCertIndex >= rightmostVisible
-                  : selectedCertIndex >= rightmostVisible - 1
-              );
-              // Shift amount: mobile uses one carousel step, desktop uses panel width
-              const panelShift = isMobile ? CERT_PANEL_SHIFT_MOBILE : CERT_PANEL_WIDTH_DESKTOP;
-              const shift = selectedCertIndex !== null
-                ? isPanelLeft
-                  ? (idx < selectedCertIndex ? -panelShift : 0)
-                  : (idx > selectedCertIndex ? panelShift : 0)
-                : 0;
-              const cardLeft = baseLeft + shift;
               const isSelected = selectedCertIndex === idx;
               const isFallbackCertCard = !cert.className?.includes("node-about-");
               const fallbackCardClassName = isFallbackCertCard && !cert.className?.includes("cms-cert-card--fallback")
@@ -361,58 +356,59 @@ export default function AboutScene() {
               return (
                 <div
                   key={cert.id || cert.key}
-                  className={`${cert.className || "figma-node"}${fallbackCardClassName}${isSelected ? " cert-card--selected" : ""}`}
+                  className={`${cert.className || "figma-node"}${fallbackCardClassName}`}
                   title={cert.title}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Открыть информацию: ${cert.title}`}
+                  aria-pressed={isSelected}
                   style={{
                     ...fallbackCardStyle,
                     ...(cert.imageSrc ? { backgroundImage: `url("${cert.imageSrc}")`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center" } : {}),
-                    left: `calc(${cardLeft} * var(--figma-scale))`,
+                    left: `calc(${baseLeft} * var(--figma-scale))`,
                     top: 0,
-                    transition: "left 0.35s ease",
                     cursor: "pointer",
                   }}
                   onClick={() => setSelectedCertIndex(isSelected ? null : idx)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    setSelectedCertIndex(isSelected ? null : idx);
+                  }}
                 />
               );
             })}
             {selectedCertIndex !== null && (() => {
               const certStep = isMobile ? CERT_CARD_STEP_MOBILE : CERT_CARD_STEP;
-              const panelWidth = isMobile ? CERT_PANEL_WIDTH_MOBILE : CERT_PANEL_WIDTH_DESKTOP;
               const baseLeft = certBasePositions[selectedCertIndex] ?? selectedCertIndex * certStep;
-              const cert = certificates[selectedCertIndex];
+              const cert = visibleCertificates[selectedCertIndex];
+              if (!cert) return null;
               const cardWidth = isMobile ? CERT_CARD_WIDTH_MOBILE : (CERT_DESKTOP_CARD_WIDTHS[selectedCertIndex] ?? CERT_CARD_WIDTH_DESKTOP_FALLBACK);
-              const cardsVisible = isMobile ? CERT_CARDS_VISIBLE_MOBILE : CERT_CARDS_VISIBLE_DESKTOP;
-              const rightmostVisible = certCarouselOffset + cardsVisible - 1;
-              const isPanelLeft = isMobile
-                ? selectedCertIndex >= rightmostVisible
-                : selectedCertIndex >= rightmostVisible - 1;
-              // Mobile: panel exactly card-width (157), gap 20; Desktop: panel = panelWidth-20 with gap 20
-              const panelLeft = isPanelLeft
-                ? baseLeft - panelWidth - 20
-                : baseLeft + cardWidth + 20;
 
               return (
                 <div
                   key="cert-info-panel"
-                  className={`cert-info-panel${isPanelLeft ? " cert-info-panel--left" : ""}${isMobile ? " cert-info-panel--mobile" : ""}`}
-                  style={{ left: `calc(${panelLeft} * var(--figma-scale))`, width: `calc(${panelWidth} * var(--figma-scale))` }}
+                  className={`cert-info-panel${isMobile ? " cert-info-panel--mobile" : ""}`}
+                  style={{ left: `calc(${baseLeft} * var(--figma-scale))`, width: `calc(${cardWidth} * var(--figma-scale))` }}
                 >
-                  <button className="cert-info-panel__close" onClick={() => setSelectedCertIndex(null)} aria-label="Закрыть">×</button>
+                  <button type="button" className="cert-info-panel__close" onClick={() => setSelectedCertIndex(null)} aria-label="Закрыть">×</button>
                   <p className="cert-info-panel__title">{cert.title}</p>
-                  <p className="cert-info-panel__desc">{cert.description || "Краткое описание сертификата. Что удостоверяет, кем предоставлен"}</p>
-                  <a
-                    className="cert-info-panel__download"
-                    href={cert.downloadSrc || cert.imageSrc || "#"}
-                    download
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Скачать
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M7 1v8M4 6l3 3 3-3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M2 11h10" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
-                    </svg>
-                  </a>
+                  <p className="cert-info-panel__desc">{cert.description || ""}</p>
+                  {(cert.downloadSrc || cert.imageSrc) ? (
+                    <a
+                      className="cert-info-panel__download"
+                      href={cert.downloadSrc || cert.imageSrc}
+                      download
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Скачать
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 1v8M4 6l3 3 3-3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M2 11h10" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                    </a>
+                  ) : null}
                 </div>
               );
             })()}
@@ -421,44 +417,56 @@ export default function AboutScene() {
         <div
           className="figma-node node-about-group_8-337-214"
           title={"Group 8 (337:214)"}
-          onClick={() => handleTeamSlideStep(-1)}
-          style={{ cursor: "pointer", opacity: teamCarouselOffset > 0 ? 1 : 0.45 }}
+          {...getButtonLikeProps(() => handleTeamSlideStep(-1), {
+            disabled: teamCarouselOffset <= 0,
+            label: "Предыдущие сотрудники",
+          })}
+          style={{ cursor: teamCarouselOffset > 0 ? "pointer" : "default", opacity: teamCarouselOffset > 0 ? 1 : 0.45 }}
         >
-          <img style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/left_button.png" alt="влево" />
+          <img loading="lazy" decoding="async" style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/left_button.png" alt="влево" />
         </div>
         <div
           className="figma-node node-about-group_9-337-221"
           title={"Group 9 (337:221)"}
-          onClick={() => handleCertificateSlideStep(-1)}
-          style={{ cursor: "pointer", opacity: certCarouselOffset > 0 ? 1 : 0.45 }}
+          {...getButtonLikeProps(() => handleCertificateSlideStep(-1), {
+            disabled: certCarouselOffset <= 0,
+            label: "Предыдущие сертификаты",
+          })}
+          style={{ cursor: certCarouselOffset > 0 ? "pointer" : "default", opacity: certCarouselOffset > 0 ? 1 : 0.45 }}
         >
-          <img style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/left_button.png" alt="влево (сертификаты)" />
+          <img loading="lazy" decoding="async" style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/left_button.png" alt="влево (сертификаты)" />
         </div>
         <div
           className="figma-node node-about-group_7-337-217"
           title={"Group 7 (337:217)"}
-          onClick={() => handleTeamSlideStep(1)}
-          style={{ cursor: "pointer", opacity: teamCarouselOffset < teamCardMaxOffset ? 1 : 0.45 }}
+          {...getButtonLikeProps(() => handleTeamSlideStep(1), {
+            disabled: teamCarouselOffset >= teamCardMaxOffset,
+            label: "Следующие сотрудники",
+          })}
+          style={{ cursor: teamCarouselOffset < teamCardMaxOffset ? "pointer" : "default", opacity: teamCarouselOffset < teamCardMaxOffset ? 1 : 0.45 }}
         >
-          <img style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/right_button.png" alt="вправо" />
+          <img loading="lazy" decoding="async" style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/right_button.png" alt="вправо" />
         </div>
         <div
           className="figma-node node-about-group_10-337-224"
           title={"Group 10 (337:224)"}
-          onClick={() => handleCertificateSlideStep(1)}
-          style={{ cursor: "pointer", opacity: certCarouselOffset < certCardMaxOffset ? 1 : 0.45 }}
+          {...getButtonLikeProps(() => handleCertificateSlideStep(1), {
+            disabled: certCarouselOffset >= certCardMaxOffset,
+            label: "Следующие сертификаты",
+          })}
+          style={{ cursor: certCarouselOffset < certCardMaxOffset ? "pointer" : "default", opacity: certCarouselOffset < certCardMaxOffset ? 1 : 0.45 }}
         >
-          <img style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/right_button.png" alt="вправо (сертификаты)" />
+          <img loading="lazy" decoding="async" style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }} src="/generated-assets/right_button.png" alt="вправо (сертификаты)" />
         </div>
         <p className="figma-node node-about-337-228" title={"Контакты (337:228)"}>{"Контакты"}</p>
-        <p className="figma-node node-about--79999999999_email-mail-ru_-tg12345_-_---_-_12-337-229" title={"+79999999999 email@mail.ru @tg12345 ул. Такая-то, д. 12 (337:229)"}>{"+79999999999\n\nemail@mail.ru\n\n@tg12345\n\nул. Такая-то, д. 12"}</p>
+        <p className="figma-node node-about--79999999999_email-mail-ru_-tg12345_-_---_-_12-337-229" title={contactsText}>{contactsText}</p>
         <YandexLocationMap className="figma-node node-about-rectangle_127-337-230" title={"Rectangle 127 (337:230)"} />
         <div className="figma-node node-about-rectangle_126-337-231" title={"Rectangle 126 (337:231)"} />
         <p className="figma-node node-about--_-_-_-_-_-_-_-_-_-_-674-2227" title={"Миссия и ценности История и вехи Производственная база Команда Партнеры Сертификаты (674:2227)"}>{"Миссия и ценности\n\nИстория и вехи\n\nПроизводственная база\n\nКоманда\n\nПартнеры\n\nСертификаты"}</p>
         <div
           className="figma-node node-about-frame_40-337-235"
           title={"Frame 40 (337:235)"}
-          onClick={scrollToPageTop}
+          {...getButtonLikeProps(scrollToPageTop, { label: "Наверх" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-about-frame_40-337-236" title={"Наверх (337:236)"}>{"Наверх"}</p>
@@ -530,32 +538,32 @@ export default function AboutScene() {
           </div>
         </div>
         <div className="figma-node node-about-group_41-718-909" title={"Group 41 (718:909)"}>
-          <img className="figma-node node-about-group_41-vector_11-718-910" title={"Vector 11 (718:910)"} src="/generated-assets/vectors/718_910.png" alt={"Vector 11"} />
+          <img loading="lazy" decoding="async" className="figma-node node-about-group_41-vector_11-718-910" title={"Vector 11 (718:910)"} src="/generated-assets/vectors/718_910.png" alt={"Vector 11"} />
           <div className="figma-node node-about-group_41-718-911" title={"АТЕРРА (718:911)"}>
             <div className="figma-node node-group_41----_-_-718-912" title={"Сила русской земли (718:912)"}>
-              <img className="figma-node node-_-_--vector-718-913" title={"Vector (718:913)"} src="/generated-assets/vectors/718_913.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-914" title={"Vector (718:914)"} src="/generated-assets/vectors/718_914.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-915" title={"Vector (718:915)"} src="/generated-assets/vectors/718_915.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-916" title={"Vector (718:916)"} src="/generated-assets/vectors/718_916.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-917" title={"Vector (718:917)"} src="/generated-assets/vectors/718_917.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-918" title={"Vector (718:918)"} src="/generated-assets/vectors/718_918.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-919" title={"Vector (718:919)"} src="/generated-assets/vectors/718_919.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-920" title={"Vector (718:920)"} src="/generated-assets/vectors/718_920.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-921" title={"Vector (718:921)"} src="/generated-assets/vectors/718_921.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-922" title={"Vector (718:922)"} src="/generated-assets/vectors/718_922.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-923" title={"Vector (718:923)"} src="/generated-assets/vectors/718_923.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-924" title={"Vector (718:924)"} src="/generated-assets/vectors/718_924.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-925" title={"Vector (718:925)"} src="/generated-assets/vectors/718_925.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-926" title={"Vector (718:926)"} src="/generated-assets/vectors/718_926.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-927" title={"Vector (718:927)"} src="/generated-assets/vectors/718_927.png" alt={"Vector"} />
-              <img className="figma-node node-_-_--vector-718-928" title={"Vector (718:928)"} src="/generated-assets/vectors/718_928.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-913" title={"Vector (718:913)"} src="/generated-assets/vectors/718_913.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-914" title={"Vector (718:914)"} src="/generated-assets/vectors/718_914.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-915" title={"Vector (718:915)"} src="/generated-assets/vectors/718_915.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-916" title={"Vector (718:916)"} src="/generated-assets/vectors/718_916.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-917" title={"Vector (718:917)"} src="/generated-assets/vectors/718_917.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-918" title={"Vector (718:918)"} src="/generated-assets/vectors/718_918.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-919" title={"Vector (718:919)"} src="/generated-assets/vectors/718_919.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-920" title={"Vector (718:920)"} src="/generated-assets/vectors/718_920.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-921" title={"Vector (718:921)"} src="/generated-assets/vectors/718_921.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-922" title={"Vector (718:922)"} src="/generated-assets/vectors/718_922.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-923" title={"Vector (718:923)"} src="/generated-assets/vectors/718_923.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-924" title={"Vector (718:924)"} src="/generated-assets/vectors/718_924.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-925" title={"Vector (718:925)"} src="/generated-assets/vectors/718_925.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-926" title={"Vector (718:926)"} src="/generated-assets/vectors/718_926.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-927" title={"Vector (718:927)"} src="/generated-assets/vectors/718_927.png" alt={"Vector"} />
+              <img loading="lazy" decoding="async" className="figma-node node-_-_--vector-718-928" title={"Vector (718:928)"} src="/generated-assets/vectors/718_928.png" alt={"Vector"} />
             </div>
-            <img className="figma-node node-group_41---vector-718-929" title={"Vector (718:929)"} src="/generated-assets/vectors/718_929.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-718-930" title={"Vector (718:930)"} src="/generated-assets/vectors/718_930.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-718-931" title={"Vector (718:931)"} src="/generated-assets/vectors/718_931.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-718-932" title={"Vector (718:932)"} src="/generated-assets/vectors/718_932.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-718-933" title={"Vector (718:933)"} src="/generated-assets/vectors/718_933.png" alt={"Vector"} />
-            <img className="figma-node node-group_41---vector-718-934" title={"Vector (718:934)"} src="/generated-assets/vectors/718_934.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-929" title={"Vector (718:929)"} src="/generated-assets/vectors/718_929.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-930" title={"Vector (718:930)"} src="/generated-assets/vectors/718_930.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-931" title={"Vector (718:931)"} src="/generated-assets/vectors/718_931.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-932" title={"Vector (718:932)"} src="/generated-assets/vectors/718_932.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-933" title={"Vector (718:933)"} src="/generated-assets/vectors/718_933.png" alt={"Vector"} />
+            <img loading="lazy" decoding="async" className="figma-node node-group_41---vector-718-934" title={"Vector (718:934)"} src="/generated-assets/vectors/718_934.png" alt={"Vector"} />
           </div>
         </div>
 

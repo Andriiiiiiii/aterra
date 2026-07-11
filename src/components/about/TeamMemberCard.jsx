@@ -25,7 +25,7 @@ export default function TeamMemberCard({ photoClassName, photoSrc, name, role, s
       className={`team-member-card ${photoClassName ?? ""}`}
       style={cardStyle}
     >
-      <img
+      <img loading="lazy" decoding="async"
         className="team-member-card__text-bg"
         src="/generated-assets/vectors/337_238.png"
         alt=""

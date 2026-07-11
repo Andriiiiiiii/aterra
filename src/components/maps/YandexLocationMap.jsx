@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { useCmsContent } from "../../cms/CmsContentContext";
 import "./yandex-location-map.css";
 
 const MAP_ZOOM = 14;
-const MAP_COORDINATES = [72.6, 61.1];
 const LOAD_TIMEOUT_MS = 8000;
-const MAP_WIDGET_URL = `https://yandex.ru/map-widget/v1/?pt=${MAP_COORDINATES[0]},${MAP_COORDINATES[1]}&z=${MAP_ZOOM}&l=map`;
-const FALLBACK_MAP_URL = `https://yandex.ru/maps/?pt=${MAP_COORDINATES[0]},${MAP_COORDINATES[1]}&z=${MAP_ZOOM}&l=map`;
 
 export default function YandexLocationMap({ className = "", title = "Yandex map" }) {
+  const { contacts } = useCmsContent();
   const containerRef = useRef(null);
   const [shouldInitialize, setShouldInitialize] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
+  const longitude = Number.isFinite(contacts?.longitude) ? contacts.longitude : 72.6;
+  const latitude = Number.isFinite(contacts?.latitude) ? contacts.latitude : 61.1;
+  const mapWidgetUrl = `https://yandex.ru/map-widget/v1/?pt=${longitude},${latitude}&z=${MAP_ZOOM}&l=map`;
+  const fallbackMapUrl = `https://yandex.ru/maps/?pt=${longitude},${latitude}&z=${MAP_ZOOM}&l=map`;
 
   useEffect(() => {
     if (shouldInitialize || typeof window === "undefined") {
@@ -74,7 +77,7 @@ export default function YandexLocationMap({ className = "", title = "Yandex map"
         <iframe
           className="yandex-location-map__iframe"
           title="Яндекс Карта"
-          src={MAP_WIDGET_URL}
+          src={mapWidgetUrl}
           loading="lazy"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
@@ -87,7 +90,7 @@ export default function YandexLocationMap({ className = "", title = "Yandex map"
             <span>Не удалось быстро загрузить карту.</span>
             <a
               className="yandex-location-map__fallback-link"
-              href={FALLBACK_MAP_URL}
+              href={fallbackMapUrl}
               target="_blank"
               rel="noreferrer"
             >

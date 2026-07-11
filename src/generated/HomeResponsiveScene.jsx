@@ -16,8 +16,4 @@ export function preloadHomeResponsiveScene() {
   return preloadResponsiveScene(config);
 }
 
-if (typeof window !== "undefined") {
-  void preloadHomeResponsiveScene();
-}
-
 export default createResponsiveScene(config);

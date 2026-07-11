@@ -149,7 +149,7 @@
   top: calc(4.4751 * var(--figma-scale));
   width: calc(235.9405 * var(--figma-scale));
   height: calc(156.105 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_21/d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom_1.png");
+  background-image: url("/generated-assets/named/equipment/Group_19/d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom_1.webp");
   background-position: 0 calc(-221.9222 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(353.9108 * var(--figma-scale)) calc(378.0272 * var(--figma-scale));
@@ -163,7 +163,7 @@
   top: calc(3.1797 * var(--figma-scale));
   width: calc(167.7117 * var(--figma-scale));
   height: calc(110.9629 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_21/d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom_1.png");
+  background-image: url("/generated-assets/named/equipment/Group_19/d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom_1.webp");
   background-position: 0 calc(-157.7472 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(251.5676 * var(--figma-scale)) calc(268.7101 * var(--figma-scale));
@@ -198,7 +198,7 @@
   height: calc(505.8775 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/services/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.2066 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(817.2107 * var(--figma-scale)) calc(614.2675 * var(--figma-scale));
@@ -214,7 +214,7 @@
   height: calc(256.6103 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/services/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.1048 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(414.5365 * var(--figma-scale)) calc(311.592 * var(--figma-scale));
@@ -296,7 +296,7 @@
   width: calc(1445 * var(--figma-scale));
   height: calc(1084 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/services/photo_2026-04-10_12-04-50_1.jpg");
+  background-image: url("/generated-assets/optimized/services-hero.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -311,7 +311,7 @@
   width: calc(375 * var(--figma-scale));
   height: calc(398 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/services/photo_2026-04-10_12-04-50_1.jpg");
+  background-image: url("/generated-assets/optimized/services-hero.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3192,7 +3192,7 @@
   top: calc(1571 * var(--figma-scale));
   width: calc(231 * var(--figma-scale));
   height: calc(222 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_116.jpg");
+  background-image: url("/generated-assets/optimized/services-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3205,7 +3205,7 @@
   top: calc(2003 * var(--figma-scale));
   width: calc(193 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_116.jpg");
+  background-image: url("/generated-assets/optimized/services-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3218,7 +3218,7 @@
   top: calc(1589 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_117.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -3232,7 +3232,7 @@
   top: calc(2003 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_117.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -3246,7 +3246,7 @@
   top: calc(1589 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_118.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3260,7 +3260,7 @@
   top: calc(2003 * var(--figma-scale));
   width: calc(192 * var(--figma-scale));
   height: calc(186 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_118.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3786,7 +3786,7 @@
   top: calc(4849 * var(--figma-scale));
   width: calc(605 * var(--figma-scale));
   height: calc(278 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3799,7 +3799,7 @@
   top: calc(6102 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3954,7 +3954,7 @@
   top: calc(2.061 * var(--figma-scale));
   width: calc(295.8557 * var(--figma-scale));
   height: calc(130.5104 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_22/aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom_5.png");
+  background-image: url("/generated-assets/named/equipment/aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom_1.webp");
   background-position: calc(-0.0107 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(295.8772 * var(--figma-scale)) calc(517.8314 * var(--figma-scale));
@@ -3968,7 +3968,7 @@
   top: calc(1.3213 * var(--figma-scale));
   width: calc(200.721 * var(--figma-scale));
   height: calc(116.5523 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_22/aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom_5.png");
+  background-image: url("/generated-assets/named/equipment/aef068dd-0a3d-4ffb-b5f8-753652dab43c-Photoroom_1.webp");
   background-position: calc(-0.0073 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(200.7355 * var(--figma-scale)) calc(462.4493 * var(--figma-scale));
@@ -4022,7 +4022,7 @@
   top: calc(14.3607 * var(--figma-scale));
   width: calc(327.5903 * var(--figma-scale));
   height: calc(253.7363 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_20/accdee97-2d0b-402d-8b8a-a52e2f062d76-Photoroom_1.png");
+  background-image: url("/generated-assets/named/equipment/Group_18/accdee97-2d0b-402d-8b8a-a52e2f062d76-Photoroom_1.webp");
   background-position: 0 calc(-21.5001 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(327.5903 * var(--figma-scale)) calc(318.4142 * var(--figma-scale));
@@ -4035,7 +4035,7 @@
   top: calc(8.4494 * var(--figma-scale));
   width: calc(193.0041 * var(--figma-scale));
   height: calc(149.2117 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services/Group_20/accdee97-2d0b-402d-8b8a-a52e2f062d76-Photoroom_1.png");
+  background-image: url("/generated-assets/named/equipment/Group_18/accdee97-2d0b-402d-8b8a-a52e2f062d76-Photoroom_1.webp");
   background-position: 0 calc(-12.6433 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(193.0041 * var(--figma-scale)) calc(187.2461 * var(--figma-scale));
@@ -5267,4 +5267,22 @@
 .figma-root[data-figma-mode="desktop"] .node-services-image_41-669-465-gradient,
 .figma-root[data-figma-mode="mobile"] .node-services-image_41-669-465-gradient {
   display: none;
+}
+
+/* Fade the final tools section into the shared Contacts backdrop. */
+.figma-root[data-figma-mode="desktop"] .services-contact-transition {
+  position: absolute;
+  left: 0;
+  top: calc(4680 * var(--figma-scale));
+  width: calc(1440 * var(--figma-scale));
+  height: calc(310 * var(--figma-scale));
+  background: linear-gradient(
+    180deg,
+    rgb(37, 37, 37) 0%,
+    rgb(37, 37, 37) 17%,
+    rgba(37, 37, 37, 0.88) 34%,
+    rgba(37, 37, 37, 0.46) 62%,
+    rgba(37, 37, 37, 0) 100%
+  );
+  pointer-events: none;
 }

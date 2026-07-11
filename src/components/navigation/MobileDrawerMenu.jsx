@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { preloadPageScene } from "../../pagePreload";
 import { navigateToPage } from "../../pageRouting";
@@ -12,7 +12,7 @@ const MENU_ITEMS = [
 
 const PANEL_WIDTH = 192.896484375;
 const MOBILE_BASE_WIDTH = 375;
-const MENU_BUTTON_BASE_SIZE = 32;
+const MENU_BUTTON_BASE_SIZE = 44;
 const FIGMA_MENU_SIZE = 24;
 const FIGMA_MENU_LEFT = 149.78515625;
 const FIGMA_MENU_TOP = 17.992919921875;
@@ -20,6 +20,9 @@ const FIGMA_MENU_CENTER_Y = FIGMA_MENU_TOP + (FIGMA_MENU_SIZE / 2);
 const FIGMA_MENU_CENTER_RIGHT = PANEL_WIDTH - FIGMA_MENU_LEFT - (FIGMA_MENU_SIZE / 2);
 
 export default function MobileDrawerMenu({ isOpen, onClose, closeButtonStyle = null }) {
+  const closeButtonRef = useRef(null);
+  const panelRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) {
       return undefined;
@@ -29,9 +32,35 @@ export default function MobileDrawerMenu({ isOpen, onClose, closeButtonStyle = n
     const previousBodyTouchAction = document.body.style.touchAction;
     const previousHtmlOverflow = document.documentElement.style.overflow;
 
+    const focusableElements = () => [
+      closeButtonRef.current,
+      ...Array.from(panelRef.current?.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])") || []),
+    ].filter((element) => element instanceof HTMLElement && !element.hasAttribute("disabled"));
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const elements = focusableElements();
+      if (elements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
@@ -45,8 +74,12 @@ export default function MobileDrawerMenu({ isOpen, onClose, closeButtonStyle = n
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("hashchange", handleHashChange);
+    const focusFrameId = window.requestAnimationFrame(() => {
+      focusableElements()[0]?.focus();
+    });
 
     return () => {
+      window.cancelAnimationFrame(focusFrameId);
       document.body.style.overflow = previousBodyOverflow;
       document.body.style.touchAction = previousBodyTouchAction;
       document.documentElement.style.overflow = previousHtmlOverflow;
@@ -77,6 +110,7 @@ export default function MobileDrawerMenu({ isOpen, onClose, closeButtonStyle = n
     (
       <div className="mobile-menu-drawer__overlay" onClick={onClose} role="presentation">
         <button
+          ref={closeButtonRef}
           type="button"
           className="mobile-menu-drawer__close"
           style={closeButtonStyle ? {
@@ -86,18 +120,19 @@ export default function MobileDrawerMenu({ isOpen, onClose, closeButtonStyle = n
             height: `${closeButtonSize}px`,
           } : undefined}
           onClick={onClose}
-          aria-label="\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u043c\u0435\u043d\u044e"
+          aria-label="Закрыть меню"
         >
           <span className="mobile-menu-drawer__close-line" />
           <span className="mobile-menu-drawer__close-line" />
         </button>
         <div
+          ref={panelRef}
           className="mobile-menu-drawer__panel"
           style={panelStyle}
           onClick={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
-          aria-label="\u041c\u0435\u043d\u044e"
+          aria-label="Меню"
         >
           <div className="mobile-menu-drawer__nav">
             {MENU_ITEMS.map((item) => (

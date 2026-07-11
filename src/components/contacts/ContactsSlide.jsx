@@ -1,6 +1,8 @@
 import "./contacts-slide.css";
 import { useCmsContent } from "../../cms/CmsContentContext";
+import { formatContactsText } from "../../cms/cmsAdapters";
 import YandexLocationMap from "../maps/YandexLocationMap";
+import ContactBackdrop from "./ContactBackdrop";
 
 const DEFAULT_VARIANT = "and";
 const DEFAULT_FOOTER_TEXT =
@@ -20,15 +22,11 @@ function scrollToTop() {
 
 export default function ContactsSlide({ variant = DEFAULT_VARIANT, footerText = DEFAULT_FOOTER_TEXT }) {
   const { contacts } = useCmsContent();
-  const { phone, email, telegram, address } = contacts ?? {};
-
-  const detailsText = [phone, email, telegram, address]
-    .filter(Boolean)
-    .join("\n\n");
+  const detailsText = formatContactsText(contacts);
 
   return (
     <div className={`contacts-slide contacts-slide--${variant}`}>
-      <div className="contacts-slide__bg" />
+      <ContactBackdrop className="contacts-slide__bg" title="image 41" />
       <p className="contacts-slide__title">Контакты</p>
       <p className="contacts-slide__details">{detailsText}</p>
       <YandexLocationMap className="contacts-slide__map" title="Контакты" />
@@ -36,7 +34,7 @@ export default function ContactsSlide({ variant = DEFAULT_VARIANT, footerText = 
       <button type="button" className="contacts-slide__up-btn" onClick={scrollToTop}>
         <span className="contacts-slide__up-btn-label">Наверх</span>
       </button>
-      <img
+      <img loading="lazy" decoding="async"
         className="contacts-slide__logo"
         src="/generated-assets/vectors/1_1034.png"
         alt="ATERRA"

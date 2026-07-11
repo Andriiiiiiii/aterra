@@ -140,10 +140,10 @@
 .sh-menu {
   display: block;
   position: fixed;
-  top: calc(8vw - 16px);
-  right: calc(8vw - 16px);
-  width: calc(32 * 100vw / 375);
-  height: calc(32 * 100vw / 375);
+  top: calc(8vw - 22px);
+  right: calc(8vw - 22px);
+  width: calc(44 * 100vw / 375);
+  height: calc(44 * 100vw / 375);
   z-index: 2147483647;
   pointer-events: auto;
   cursor: pointer;
@@ -177,13 +177,13 @@
 }
 
 .sh-menu-line:nth-child(1) {
-  top: calc(8 * 100vw / 375);
+  top: calc(14 * 100vw / 375);
 }
 
 .sh-menu-line:nth-child(2) {
-  top: calc(14.5 * 100vw / 375);
+  top: calc(20.5 * 100vw / 375);
 }
 
 .sh-menu-line:nth-child(3) {
-  top: calc(21 * 100vw / 375);
+  top: calc(27 * 100vw / 375);
 }

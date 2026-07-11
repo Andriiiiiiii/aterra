@@ -1,0 +1,58 @@
+/* Shared visual layer for the final Contacts section on every page. */
+.contact-backdrop {
+  background: transparent !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* Neutralize route-specific generated image and filter layers. */
+.contact-backdrop::before,
+.contact-backdrop::after {
+  content: none !important;
+  display: none !important;
+}
+
+.contact-backdrop__image,
+.contact-backdrop__gradient {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.contact-backdrop__image {
+  top: 0;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: none;
+  mix-blend-mode: overlay;
+  z-index: 0;
+}
+
+.contact-backdrop__gradient {
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgb(37, 37, 37) 0%,
+    rgba(37, 37, 37, 0.86) 12%,
+    rgba(37, 37, 37, 0) 42%
+  );
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+
+/* Desktop contact sections have different transition heights. Anchoring the
+   same 1440x996 composition to the bottom keeps the visible contact area equal. */
+.figma-root[data-figma-mode="desktop"] .contact-backdrop__image {
+  background-position: center bottom;
+  background-size: 100% auto;
+}
+
+.figma-root[data-figma-mode="desktop"] .contact-backdrop__gradient {
+  height: calc(996 * var(--figma-scale));
+}

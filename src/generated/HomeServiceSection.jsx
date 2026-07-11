@@ -6,7 +6,7 @@ const DESKTOP_RESULT_REVEAL_INITIAL_STYLE = {
   transform: "translateY(18px)",
 };
 
-function renderDesktopSection(section) {
+function renderDesktopSection(section, service) {
   switch (section) {
     case 1:
       return (
@@ -28,8 +28,8 @@ function renderDesktopSection(section) {
           <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-_-_-_-296-931" title={"Работы ведутся с применением автоматизированной системы мониторинга расхода и давления в реальном времени. (296:931)"}>{"Работы ведутся с применением автоматизированной системы мониторинга расхода и давления в реальном времени."}</p>
           <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-_100-_-_-296-933" title={"Используем газоанализаторы по периметру и емкости с направленной вытяжкой для 100% контроля среды (296:933)"}>{"Используем газоанализаторы по периметру и емкости с направленной вытяжкой для 100% контроля среды"}</p>
           <div className="figma-node node-services-subtract-340-359" title={"Subtract (340:359)"}>
-            <img className="figma-vec-desktop node-services-subtract-340-359-vec-d" src="/generated-assets/vectors/340_359.webp" alt={"Subtract"} />
-            <img className="figma-vec-mobile node-services-subtract-340-359-vec-m" src="/generated-assets/vectors/681_2388.webp" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-subtract-340-359-vec-d" src="/generated-assets/vectors/340_359.webp" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-subtract-340-359-vec-m" src="/generated-assets/vectors/681_2388.webp" alt={"Subtract"} />
           </div>
           <p className="figma-node node-services-1-296-947" title={"1 (296:947)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"1"}</p>
           <p className="figma-node node-services-2-296-948" title={"2 (296:948)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"2"}</p>
@@ -40,7 +40,30 @@ function renderDesktopSection(section) {
           <p className="figma-node node-services--_-_-_-_-_-296-942" title={"Скважина выведена на безопасный режим работы. (296:942)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"Скважина выведена на безопасный режим работы.\r"}</p>
           <p className="figma-node node-services--_-_-_-_-_-296-944" title={"Исключены риски для персонала и экологии. (296:944)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"Исключены риски для персонала и экологии.\r"}</p>
           <p className="figma-node node-services--_-_-_-_-_-_-296-946" title={"Получен документированный отчет для закрытия этапа работ. (296:946)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"Получен документированный отчет для закрытия этапа работ.\r"}</p>
-          <EquipmentImageCarousel variant="desktop" />
+          {service?.equipmentDisplayMode === "static" ? (
+            <div
+              className="figma-node node-services-rectangle_116-296-950"
+              title="Изображение оборудования"
+              style={{
+                backgroundImage: service.equipmentImages?.[0]?.src
+                  ? `url("${service.equipmentImages[0].src}")`
+                  : "none",
+                left: "calc(730 * var(--figma-scale))",
+                top: "calc(1508 * var(--figma-scale))",
+                width: "calc(640 * var(--figma-scale))",
+                height: "calc(480 * var(--figma-scale))",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                filter: "brightness(0.5)",
+              }}
+            />
+          ) : (
+            <EquipmentImageCarousel
+              variant="desktop"
+              images={service?.equipmentImages?.map((image) => image.src) || []}
+            />
+          )}
           <div className="figma-node node-services-frame_35-296-953" title={"Frame 35 (296:953)"}>
             <p className="figma-node node-services-frame_35-296-954" title={"Подробнее (296:954)"}>{"Подробнее"}</p>
           </div>
@@ -53,8 +76,8 @@ function renderDesktopSection(section) {
         <>
           <div className="figma-node node-services-photo_2026-04-10_12-04-50-photoroom_1-669-263" title={"photo_2026-04-10_12-04-50-Photoroom 1 (669:263)"} />
           <div className="figma-node node-services-vector_9-296-1008" title={"Vector 9 (296:1008)"}>
-            <img className="figma-vec-desktop node-services-vector_9-296-1008-vec-d" src="/generated-assets/vectors/296_1008.png" alt={"Vector 9"} />
-            <img className="figma-vec-mobile node-services-vector_9-296-1008-vec-m" src="/generated-assets/vectors/681_2358.png" alt={"Vector 9"} />
+            <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-vector_9-296-1008-vec-d" src="/lomanaya.png" alt={"Vector 9"} />
+            <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-vector_9-296-1008-vec-m" src="/lomanaya.png" alt={"Vector 9"} />
           </div>
           <div className="figma-node node-services-rectangle_134-296-1000" title={"Rectangle 134 (296:1000)"} />
           <div className="figma-node node-services-rectangle_135-296-1001" title={"Rectangle 135 (296:1001)"} />
@@ -73,8 +96,8 @@ function renderDesktopSection(section) {
           <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-296-1021" title={"От вырезки окна в обсадной колонне до фрезерования и райбирования. (296:1021)"}>{"От вырезки окна в обсадной колонне до фрезерования и райбирования."}</p>
           <p className="figma-node node-services--_-_-_-_-----_-_-_-_-_-_-_-_-_-_-_-_-_-296-1022" title={"Для вырезки окна используем клин-фрезу-райбер, который позволяет выполнить операцию за один спуск, без герметизации колонны и риска шламования (296:1022)"}>{"Для вырезки окна используем клин-фрезу-райбер, который позволяет выполнить операцию за один спуск, без герметизации колонны и риска шламования"}</p>
           <div className="figma-node node-services-subtract-669-258" title={"Subtract (669:258)"}>
-            <img className="figma-vec-desktop node-services-subtract-669-258-vec-d" src="/generated-assets/vectors/669_258.png" alt={"Subtract"} />
-            <img className="figma-vec-mobile node-services-subtract-669-258-vec-m" src="/generated-assets/vectors/681_2356.png" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-subtract-669-258-vec-d" src="/generated-assets/vectors/340_359.webp" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-subtract-669-258-vec-m" src="/generated-assets/vectors/681_2388.webp" alt={"Subtract"} />
           </div>
           <p className="figma-node node-services-1-296-1023" title={"1 (296:1023)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"1"}</p>
           <p className="figma-node node-services-2-296-1024" title={"2 (296:1024)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"2"}</p>
@@ -95,7 +118,7 @@ function renderDesktopSection(section) {
     case 3:
       return (
         <>
-          <img className="figma-node node-services-vector_11-296-1054" title={"Vector 11 (296:1054)"} src="/generated-assets/vectors/296_1054.png" alt={"Vector 11"} />
+          <img loading="lazy" decoding="async" className="figma-node node-services-vector_11-296-1054" title={"Vector 11 (296:1054)"} src="/lomanaya.png" alt={"Vector 11"} />
           <div className="figma-node node-services-group_21-669-453" title={"Group 21 (669:453)"}>
             <div className="figma-node node-services-group_21-d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-photoroom_1-669-454" title={"d3560a37-6323-4cbb-b0f3-a6c6ba1ca8f5-Photoroom 1 (669:454)"} />
           </div>
@@ -122,8 +145,8 @@ function renderDesktopSection(section) {
           <p className="figma-node node-services--_-_-_-_-_---_-_-_-_-_-_-_-_-_-296-1067" title={"Применяем прорабатывающий роторный башмак и калибратор-турбулизатор для прохождения зон обвалов и сужений без подъема колонны. (296:1067)"}>{"Применяем прорабатывающий роторный башмак и калибратор-турбулизатор для прохождения зон обвалов и сужений без подъема колонны."}</p>
           <p className="figma-node node-services--_-_-_-_-_-_-_-_-_-_-296-1068" title={"Устанавливаем обратные клапаны с легкоразбуриваемыми пробками для четкой фиксации окончания продавки. (296:1068)"}>{"Устанавливаем обратные клапаны с легкоразбуриваемыми пробками для четкой фиксации окончания продавки."}</p>
           <div className="figma-node node-services-subtract-669-442" title={"Subtract (669:442)"}>
-            <img className="figma-vec-desktop node-services-subtract-669-442-vec-d" src="/generated-assets/vectors/669_442.png" alt={"Subtract"} />
-            <img className="figma-vec-mobile node-services-subtract-669-442-vec-m" src="/generated-assets/vectors/681_2309.png" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-desktop node-services-subtract-669-442-vec-d" src="/generated-assets/vectors/340_359.webp" alt={"Subtract"} />
+            <img loading="lazy" decoding="async" className="figma-vec-mobile node-services-subtract-669-442-vec-m" src="/generated-assets/vectors/681_2388.webp" alt={"Subtract"} />
           </div>
           <p className="figma-node node-services-1-296-1069" title={"1 (296:1069)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"1"}</p>
           <p className="figma-node node-services-2-296-1070" title={"2 (296:1070)"} style={DESKTOP_RESULT_REVEAL_INITIAL_STYLE}>{"2"}</p>
@@ -342,6 +365,6 @@ function renderMobileSection(section) {
   }
 }
 
-export default function HomeServiceSection({ variant, section }) {
-  return variant === "mobile" ? renderMobileSection(section) : renderDesktopSection(section);
+export default function HomeServiceSection({ variant, section, service }) {
+  return variant === "mobile" ? renderMobileSection(section) : renderDesktopSection(section, service);
 }

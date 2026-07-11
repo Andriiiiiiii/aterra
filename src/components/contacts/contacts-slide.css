@@ -29,48 +29,11 @@
 .contacts-slide__bg {
   position: absolute;
   left: 0;
-  top: calc(-3 * var(--figma-scale));
+  top: 0;
   width: calc(375 * var(--figma-scale));
-  height: calc(570 * var(--figma-scale));
+  height: calc(567 * var(--figma-scale));
   z-index: 0;
-  background: transparent;
-  mix-blend-mode: normal;
-  overflow: hidden;
-  isolation: isolate;
   pointer-events: none;
-}
-
-.contacts-slide__bg::before {
-  content: "";
-  position: absolute;
-  inset: calc(-2 * var(--figma-scale)) 0 0 0;
-  background-image:
-    linear-gradient(to bottom, rgb(37, 37, 37) 0%, rgba(37, 37, 37, 0.82) 15%, rgba(37, 37, 37, 0.36) 38%, rgba(37, 37, 37, 0.18) 58%, rgba(37, 37, 37, 0.28) 100%),
-    linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18));
-  background-position: center top, center top;
-  background-repeat: no-repeat;
-  background-size: 100% 100%, 100% 100%;
-  mix-blend-mode: normal;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.contacts-slide__bg::after {
-  content: "";
-  position: absolute;
-  inset: calc(-2 * var(--figma-scale)) 0 0 0;
-  background-image: url("/generated-assets/named/services_v2_mobile/slide11/image_41.webp");
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.contacts-slide--and .contacts-slide__bg::after {
-  background-image:
-    url("/generated-assets/named/main_v2_mobile/image_41.webp");
 }
 
 .contacts-slide__title,
@@ -121,14 +84,14 @@
   top: calc(330 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/services_v2_mobile/slide11/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
 .contacts-slide--and .contacts-slide__map {
-  background-image: url("/generated-assets/named/main_v2_mobile/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

@@ -1,5 +1,36 @@
 import { navigateToPage } from "../../pageRouting";
 
+/** Adds keyboard semantics to Figma-generated div/img click targets. */
+export function getButtonLikeProps(onActivate, { disabled = false, label = "" } = {}) {
+  const canActivate = typeof onActivate === "function" && !disabled;
+  const props = {
+    role: "button",
+    tabIndex: canActivate ? 0 : -1,
+  };
+
+  if (label) {
+    props["aria-label"] = label;
+  }
+  if (disabled) {
+    props["aria-disabled"] = true;
+  }
+  if (!canActivate) {
+    return props;
+  }
+
+  props.onClick = onActivate;
+  props.onKeyDown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+
+    event.preventDefault();
+    onActivate(event);
+  };
+
+  return props;
+}
+
 export function navigateToBrandPage() {
   navigateToPage("");
 }

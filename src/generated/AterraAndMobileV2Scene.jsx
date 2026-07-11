@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCmsContent } from "../cms/CmsContentContext";
-import { buildPartnerLogos, buildPerspectiveProjects, getActiveVacancy } from "../cms/cmsAdapters";
+import { buildPartnerLogos, buildPerspectiveProjects, formatContactsText, getActiveVacancy } from "../cms/cmsAdapters";
+import { openActionLink } from "../actionLinks";
 import {
+  getButtonLikeProps,
   navigateToAboutPage,
   navigateToBrandPage,
   navigateToEquipmentPage,
@@ -13,6 +15,7 @@ import {
 import SiteHeader from "./SiteHeader";
 import useFigmaScale from "../hooks/useFigmaScale";
 import usePartnersMarquee from "../hooks/usePartnersMarquee";
+import { getVisibleServices } from "../cms/useHomeServicesBindings";
 import "./aterraandmobilev2scene.css";
 import ContactsSlide from "../components/contacts/ContactsSlide";
 import PerspectiveProject from "./PerspectiveProject";
@@ -87,6 +90,16 @@ function easeOutCubic(progress) {
 const SERVICES_TITLE_PIN_VIEWPORT_RATIO = 116 / 900;
 const SERVICES_CRACK_PHASE_DISTANCE = 180;
 const SERVICES_CRACK_SPREAD_MULTIPLIER = 0.5;
+const PROJECT_TITLE_PIN_VIEWPORT_RATIO = 0.085;
+const PROJECT_TITLE_CAPTURE_LEAD_Y = 14;
+const PROJECT_STACK_VISIBLE_GAP_Y = 12;
+const PROJECT_SCROLL_SCRUB_MULTIPLIER = 0.65;
+const PROJECT_SCROLL_MAX_EVENT_DELTA_PX = 120;
+const PROJECT_SCROLL_CAPTURE_EPSILON = 1;
+const PROJECT_SCROLL_RELEASE_HOLD_Y = 120;
+const PROJECT_REENTRY_HEADER_CLEARANCE_PX = 12;
+const MOBILE_POST_PROJECT_START_Y = 3805;
+const MOBILE_PROJECT_LAYOUT_COLLAPSE_Y = 998;
 
 const servicesCrackGroups = [
   [
@@ -218,17 +231,26 @@ const defaultPerspectiveProjects = [
 
 export default function AterraAndMobileV2Scene() {
   const rootRef = useRef(null);
-  const whyMovableRef = useRef(null);
   const statsAnchorRef = useRef(null);
   const carouselSlideRefs = useRef([]);
   const carouselManualIndexRef = useRef(null);
   const carouselTouchRef = useRef(null);
   const crackRefs = useRef([]);
+  const projectTitleRef = useRef(null);
   const projectRefs = useRef([]);
   const photoRefs = useRef([]);
+  const lockedProgressRef = useRef(null);
+  const releaseCarryRef = useRef(0);
+  const releaseOriginScrollYRef = useRef(null);
+  const pinnedScrollYRef = useRef(null);
+  const projectExitedBottomRef = useRef(false);
+  const projectTouchRef = useRef(null);
+  const whyTitleRef = useRef(null);
   const partnersTrackRef = useRef(null);
   const partnersStripRef = useRef(null);
-  const { projects, vacancies, partners, vacanciesIntro } = useCmsContent();
+  const { contacts, projects, services, vacancies, partners, vacanciesIntro } = useCmsContent();
+  const contactsText = formatContactsText(contacts);
+  const visibleServices = getVisibleServices(services);
   const perspectiveProjects = buildPerspectiveProjects(projects, defaultPerspectiveProjects);
   const { logos: partnerLogos, stripWidth: partnersStripWidth } = buildPartnerLogos(partners, defaultPartnerLogos);
   const [activeVacancyIndex, setActiveVacancyIndex] = useState(0);
@@ -272,16 +294,7 @@ export default function AterraAndMobileV2Scene() {
   };
 
   const handleVacancyApply = () => {
-    if (!activeVacancy?.applyLink) {
-      return;
-    }
-
-    if (activeVacancy.applyLink.startsWith("http")) {
-      window.open(activeVacancy.applyLink, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    window.location.href = activeVacancy.applyLink;
+    openActionLink(activeVacancy?.applyLink);
   };
 
   useLayoutEffect(() => {
@@ -334,21 +347,6 @@ export default function AterraAndMobileV2Scene() {
       }
       const traveled = (viewportTop + viewportHeight) - rect.top;
       return clamp(traveled / total, 0, 1);
-    };
-
-    // Returns 0..1 ratio with element entering at viewport bottom (0)
-    // and reaching viewport center (1). Used for downward / horizontal sweeps
-    // that should mostly be done when the section is centered.
-    const measureCenterProgress = (element) => {
-      const rect = element.getBoundingClientRect();
-      const { top: viewportTop, height: viewportHeight } = getViewportMetrics();
-      const center = rect.top + rect.height / 2;
-      const traveled = (viewportTop + viewportHeight) - center;
-      const range = viewportHeight;
-      if (range <= 0) {
-        return 0;
-      }
-      return clamp(traveled / range, 0, 1);
     };
 
     const MOBILE_ACTIVE_SLOT_LEFT = 57;
@@ -521,12 +519,6 @@ export default function AterraAndMobileV2Scene() {
     const applyAnimations = () => {
       if (!isMobileMode()) {
         // Reset transforms when we are not in mobile mode so desktop layout is unchanged.
-        const reset = (element) => {
-          if (!element) return;
-          element.style.transform = "";
-          element.style.opacity = "";
-        };
-        reset(whyMovableRef.current);
         carouselSlideRefs.current.forEach((el) => {
           if (!el) return;
           el.style.transform = "";
@@ -538,14 +530,6 @@ export default function AterraAndMobileV2Scene() {
         crackRefs.current.forEach(resetCrackGroup);
         rootElement.querySelectorAll("[data-stat-group]").forEach((el) => { el.style.opacity = ""; });
         return;
-      }
-
-      // 4. WHY downward motion — group_34 slides further down as the WHY block scrolls past.
-      const whyElement = whyMovableRef.current;
-      if (whyElement) {
-        const progress = easeOutCubic(measureCenterProgress(whyElement));
-        const shiftFigma = (70 * progress).toFixed(4);
-        whyElement.style.transform = `translateY(calc(${shiftFigma} * var(--figma-scale)))`;
       }
 
       // Stats sequential reveal — each group fades in as the why section scrolls into view.
@@ -633,35 +617,513 @@ export default function AterraAndMobileV2Scene() {
       return;
     }
 
-    const STACK_OFFSET_FIGMA_2 = -483;
-    const STACK_OFFSET_FIGMA_3 = -966;
+    const STACK_OFFSET_FIGMA_2 = -413;
+    const STACK_OFFSET_FIGMA_3 = -832;
+    const secondProjectStackOffsetY = STACK_OFFSET_FIGMA_2 + PROJECT_STACK_VISIBLE_GAP_Y;
+    const thirdProjectStackOffsetY = STACK_OFFSET_FIGMA_3 + (PROJECT_STACK_VISIBLE_GAP_Y * 2);
+    const secondOverlayDistance = Math.abs(secondProjectStackOffsetY);
+    const thirdOverlayDistance = Math.abs(thirdProjectStackOffsetY - secondProjectStackOffsetY);
+    const lastVisualSettlePosition = Math.abs(thirdProjectStackOffsetY);
+    const lastLockedPosition = lastVisualSettlePosition + PROJECT_SCROLL_RELEASE_HOLD_Y;
+    const scrollContainer = rootElement.closest(".figma-and-mobile-page") || rootElement.closest(".figma-page");
+    const scrollTarget = scrollContainer || window;
+    let postProjectElements = [];
 
-    const apply = () => {
-      if (rootElement.dataset.figmaMode !== "mobile") {
-        projectRefs.current.forEach((element) => {
-          if (!element) return;
-          element.style.removeProperty("--project-shift-y");
-          element.style.removeProperty("--project-active");
-          element.style.removeProperty("--project-z-index");
-        });
-        photoRefs.current.forEach((element) => {
-          if (!element) return;
-          element.style.filter = "";
-        });
+    const isMobileMode = () => rootElement.dataset.figmaMode === "mobile";
+
+    const resolveScale = () => {
+      const scale = Number.parseFloat(
+        window.getComputedStyle(rootElement).getPropertyValue("--figma-scale"),
+      );
+      if (!Number.isFinite(scale) || scale <= 0) {
+        return null;
+      }
+
+      return scale;
+    };
+
+    const getScrollY = () => (
+      scrollContainer ? scrollContainer.scrollTop : window.scrollY
+    );
+
+    const scrollToY = (top) => {
+      if (scrollContainer) {
+        const nextTop = clamp(top, 0, Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight));
+        if (Math.abs(scrollContainer.scrollTop - nextTop) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+          return;
+        }
+        scrollContainer.scrollTop = nextTop;
         return;
       }
 
-      // Projects are statically laid out per Figma mobile design — all always visible.
-      projectRefs.current.forEach((element, index) => {
+      if (Math.abs(window.scrollY - top) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+        return;
+      }
+      window.scrollTo({ top, left: window.scrollX, behavior: "auto" });
+    };
+
+    const getViewportMetrics = () => {
+      if (scrollContainer) {
+        const rect = scrollContainer.getBoundingClientRect();
+        const height = scrollContainer.clientHeight || rect.height;
+        return {
+          top: rect.top,
+          height: height || window.visualViewport?.height || window.innerHeight,
+        };
+      }
+
+      return {
+        top: 0,
+        height: window.visualViewport?.height || window.innerHeight,
+      };
+    };
+
+    const getProjectAnimationMetrics = () => {
+      const scale = resolveScale();
+      const titleElement = projectTitleRef.current;
+      if (!scale || !titleElement) {
+        return null;
+      }
+
+      const titleRect = titleElement.getBoundingClientRect();
+      const { top: viewportTop, height: viewportHeight } = getViewportMetrics();
+      const headerElement = document.querySelector(".figma-siteheader");
+      const headerBottom = (headerElement?.getBoundingClientRect().bottom ?? viewportTop)
+        + PROJECT_REENTRY_HEADER_CLEARANCE_PX;
+      const pinTop = Math.max(
+        headerBottom,
+        viewportTop + (viewportHeight * PROJECT_TITLE_PIN_VIEWPORT_RATIO),
+      );
+      const rawProgress = ((pinTop + (PROJECT_TITLE_CAPTURE_LEAD_Y * scale)) - titleRect.top) / scale;
+
+      return {
+        scale,
+        rawProgress,
+        clampedProgress: clamp(rawProgress, 0, lastLockedPosition),
+      };
+    };
+
+    const collectPostProjectElements = () => {
+      const scale = resolveScale();
+      if (!scale || !isMobileMode()) {
+        postProjectElements.forEach((element) => {
+          element.classList.remove("post-project-layout-offset");
+        });
+        postProjectElements = [];
+        return;
+      }
+
+      if (
+        postProjectElements.length > 0
+        && postProjectElements.every((element) => element.isConnected)
+      ) {
+        return;
+      }
+
+      postProjectElements.forEach((element) => {
+        element.classList.remove("post-project-layout-offset");
+      });
+
+      postProjectElements = [...rootElement.children].filter((element) => {
+        if (!(element instanceof HTMLElement)) {
+          return false;
+        }
+
+        if (element.classList.contains("perspective-project")) {
+          return false;
+        }
+
+        const styles = window.getComputedStyle(element);
+        if (styles.position !== "absolute") {
+          return false;
+        }
+
+        const topPx = Number.parseFloat(styles.top);
+        if (!Number.isFinite(topPx)) {
+          return false;
+        }
+
+        return (topPx / scale) >= MOBILE_POST_PROJECT_START_Y;
+      });
+
+      postProjectElements.forEach((element) => {
+        element.classList.add("post-project-layout-offset");
+      });
+    };
+
+    const applyStaticPostProjectLayout = () => {
+      rootElement.style.setProperty(
+        "--post-project-collapse-y",
+        MOBILE_PROJECT_LAYOUT_COLLAPSE_Y.toFixed(4),
+      );
+      rootElement.style.setProperty(
+        "--post-project-offset-y",
+        (-MOBILE_PROJECT_LAYOUT_COLLAPSE_Y).toFixed(4),
+      );
+    };
+
+    const getProjectReentryThreshold = (projectMetrics) => {
+      const scale = projectMetrics?.scale ?? resolveScale();
+      const whyTitleElement = whyTitleRef.current;
+      if (!scale || !whyTitleElement) {
+        return lastLockedPosition + 400;
+      }
+
+      const headerElement = document.querySelector(".figma-siteheader");
+      const headerBottom = (headerElement?.getBoundingClientRect().bottom ?? 0)
+        + PROJECT_REENTRY_HEADER_CLEARANCE_PX;
+      const whyTitleRect = whyTitleElement.getBoundingClientRect();
+
+      return projectMetrics.rawProgress + ((whyTitleRect.top - headerBottom) / scale);
+    };
+
+    const applyProjectStack = (scrollOffsetY) => {
+      const visualProgress = Math.min(Math.max(scrollOffsetY, 0), lastVisualSettlePosition);
+      const secondPhaseProgress = clamp(visualProgress / Math.max(secondOverlayDistance, 1), 0, 1);
+      const thirdPhaseProgress = clamp(
+        (visualProgress - secondOverlayDistance) / Math.max(thirdOverlayDistance, 1),
+        0,
+        1,
+      );
+
+      collectPostProjectElements();
+      applyStaticPostProjectLayout();
+
+      projectRefs.current.forEach((projectElement, projectIndex) => {
+        const photoElement = photoRefs.current[projectIndex];
+        if (!projectElement) {
+          return;
+        }
+
+        let shiftY = 0;
+        let activationAmount = 0;
+
+        if (projectIndex === 0) {
+          activationAmount = 1 - secondPhaseProgress;
+        } else if (projectIndex === 1) {
+          shiftY = secondProjectStackOffsetY * secondPhaseProgress;
+          activationAmount = clamp(secondPhaseProgress - thirdPhaseProgress, 0, 1);
+        } else if (projectIndex === 2) {
+          shiftY = (secondProjectStackOffsetY * secondPhaseProgress)
+            + ((thirdProjectStackOffsetY - secondProjectStackOffsetY) * thirdPhaseProgress);
+          activationAmount = thirdPhaseProgress;
+        }
+
+        projectElement.style.setProperty("--project-shift-y", `${shiftY.toFixed(4)}`);
+        projectElement.style.setProperty("--project-background-shift-y", "0");
+        projectElement.style.setProperty("--project-active", activationAmount.toFixed(4));
+        projectElement.style.setProperty("--project-z-index", `${projectIndex + 1}`);
+
+        if (photoElement) {
+          photoElement.style.filter = `contrast(1.12) brightness(0.88) grayscale(${(1 - activationAmount).toFixed(4)})`;
+        }
+      });
+    };
+
+    const resetProjectStack = () => {
+      projectRefs.current.forEach((element) => {
         if (!element) return;
-        element.style.setProperty("--project-shift-y", "0");
-        element.style.setProperty("--project-active", "1");
-        element.style.setProperty("--project-z-index", `${index + 1}`);
+        element.style.removeProperty("--project-shift-y");
+        element.style.removeProperty("--project-background-shift-y");
+        element.style.removeProperty("--project-active");
+        element.style.removeProperty("--project-z-index");
       });
       photoRefs.current.forEach((element) => {
         if (!element) return;
-        element.style.filter = "contrast(1.12) brightness(0.88)";
+        element.style.filter = "";
       });
+      postProjectElements.forEach((element) => {
+        element.classList.remove("post-project-layout-offset");
+      });
+      postProjectElements = [];
+      rootElement.style.removeProperty("--post-project-collapse-y");
+      rootElement.style.removeProperty("--post-project-offset-y");
+      lockedProgressRef.current = null;
+      releaseCarryRef.current = 0;
+      releaseOriginScrollYRef.current = null;
+      pinnedScrollYRef.current = null;
+      projectExitedBottomRef.current = false;
+    };
+
+    const syncProjectStack = () => {
+      if (!isMobileMode()) {
+        resetProjectStack();
+        return;
+      }
+
+      if (lockedProgressRef.current !== null) {
+        if (
+          pinnedScrollYRef.current !== null
+          && Math.abs(getScrollY() - pinnedScrollYRef.current) > PROJECT_SCROLL_CAPTURE_EPSILON
+        ) {
+          scrollToY(pinnedScrollYRef.current);
+        }
+        applyProjectStack(lockedProgressRef.current);
+        return;
+      }
+
+      const metrics = getProjectAnimationMetrics();
+      if (!metrics) {
+        return;
+      }
+
+      if (
+        projectTouchRef.current?.eligible
+        && !projectExitedBottomRef.current
+        && metrics.rawProgress >= 0
+        && metrics.rawProgress < lastLockedPosition
+      ) {
+        const pinScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
+        const capturedProgress = clamp(metrics.rawProgress, 0, lastLockedPosition);
+        pinnedScrollYRef.current = pinScrollY;
+        lockedProgressRef.current = capturedProgress;
+        scrollToY(pinScrollY);
+        applyProjectStack(capturedProgress);
+        return;
+      }
+
+      if (projectExitedBottomRef.current) {
+        if (metrics.rawProgress < 0) {
+          projectExitedBottomRef.current = false;
+          applyProjectStack(0);
+        } else {
+          applyProjectStack(lastVisualSettlePosition);
+        }
+        return;
+      }
+
+      applyProjectStack(metrics.clampedProgress);
+    };
+
+    const handlePinnedScrollDelta = ({ deltaY, preventDefault }) => {
+      if (!isMobileMode()) {
+        lockedProgressRef.current = null;
+        releaseCarryRef.current = 0;
+        releaseOriginScrollYRef.current = null;
+        pinnedScrollYRef.current = null;
+        projectTouchRef.current = null;
+        return false;
+      }
+
+      if (deltaY === 0) {
+        return lockedProgressRef.current !== null;
+      }
+
+      const inputDeltaY = clamp(
+        deltaY,
+        -PROJECT_SCROLL_MAX_EVENT_DELTA_PX,
+        PROJECT_SCROLL_MAX_EVENT_DELTA_PX,
+      );
+
+      if (releaseCarryRef.current !== 0) {
+        const carryRemaining = releaseCarryRef.current;
+        const continuingInCarryDirection = (carryRemaining > 0 && inputDeltaY > 0)
+          || (carryRemaining < 0 && inputDeltaY < 0);
+
+        if (!continuingInCarryDirection) {
+          releaseCarryRef.current = 0;
+          if (
+            lockedProgressRef.current !== null
+            && releaseOriginScrollYRef.current !== null
+          ) {
+            pinnedScrollYRef.current = releaseOriginScrollYRef.current;
+            scrollToY(releaseOriginScrollYRef.current);
+            projectExitedBottomRef.current = false;
+          }
+          releaseOriginScrollYRef.current = null;
+        } else {
+          const carryScrollY = Math.sign(carryRemaining)
+            * Math.min(Math.abs(inputDeltaY), Math.abs(carryRemaining));
+          const residualScrollY = inputDeltaY - carryScrollY;
+
+          preventDefault();
+          pinnedScrollYRef.current = null;
+          scrollToY(getScrollY() + carryScrollY);
+
+          releaseCarryRef.current = carryRemaining - carryScrollY;
+
+          if (Math.abs(releaseCarryRef.current) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+            releaseCarryRef.current = 0;
+            lockedProgressRef.current = null;
+            releaseOriginScrollYRef.current = null;
+
+            if (residualScrollY !== 0) {
+              scrollToY(getScrollY() + residualScrollY);
+            }
+          }
+
+          return true;
+        }
+      }
+
+      const metrics = getProjectAnimationMetrics();
+      if (!metrics) {
+        return false;
+      }
+
+      const reentryThreshold = getProjectReentryThreshold(metrics);
+      const scrollingDown = inputDeltaY > 0;
+      const scrollingUp = inputDeltaY < 0;
+      const naturalScrollDelta = inputDeltaY / metrics.scale;
+      const rawNaturalScrollDelta = deltaY / metrics.scale;
+      const deltaProgress = naturalScrollDelta * PROJECT_SCROLL_SCRUB_MULTIPLIER;
+      const nextNaturalProgress = metrics.rawProgress + deltaProgress;
+      const nextNaturalScrollProgress = metrics.rawProgress + rawNaturalScrollDelta;
+
+      let currentProgress = lockedProgressRef.current;
+      let nextProgress = null;
+      let boundaryScrollY = null;
+
+      if (currentProgress !== null) {
+        nextProgress = clamp(currentProgress + deltaProgress, 0, lastLockedPosition);
+      } else if (
+        (scrollingDown
+          && metrics.rawProgress >= 0
+          && metrics.rawProgress < (lastLockedPosition - PROJECT_SCROLL_CAPTURE_EPSILON))
+        || (scrollingUp
+          && metrics.rawProgress > PROJECT_SCROLL_CAPTURE_EPSILON
+          && metrics.rawProgress <= lastLockedPosition
+          && !(projectExitedBottomRef.current && metrics.rawProgress > reentryThreshold))
+      ) {
+        const wasPostExit = projectExitedBottomRef.current;
+        currentProgress = wasPostExit ? lastLockedPosition : metrics.clampedProgress;
+        if (projectExitedBottomRef.current) projectExitedBottomRef.current = false;
+        nextProgress = clamp(nextNaturalProgress, 0, lastLockedPosition);
+        if (!wasPostExit) {
+          boundaryScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
+        }
+      } else if (scrollingDown && metrics.rawProgress < 0 && nextNaturalScrollProgress >= 0) {
+        currentProgress = 0;
+        const capturedOvershoot = Math.min(
+          Math.max(nextNaturalScrollProgress, 0),
+          Math.abs(naturalScrollDelta),
+        );
+        nextProgress = clamp(
+          capturedOvershoot * PROJECT_SCROLL_SCRUB_MULTIPLIER,
+          0,
+          lastLockedPosition,
+        );
+        boundaryScrollY = getScrollY() + ((0 - metrics.rawProgress) * metrics.scale);
+      } else if (
+        scrollingUp
+        && metrics.rawProgress > reentryThreshold
+        && nextNaturalScrollProgress <= reentryThreshold
+      ) {
+        projectExitedBottomRef.current = false;
+        currentProgress = lastLockedPosition;
+        const capturedOvershoot = Math.min(
+          Math.max(reentryThreshold - nextNaturalScrollProgress, 0),
+          Math.abs(naturalScrollDelta),
+        );
+        nextProgress = clamp(
+          lastLockedPosition
+            - (capturedOvershoot * PROJECT_SCROLL_SCRUB_MULTIPLIER),
+          0,
+          lastLockedPosition,
+        );
+        boundaryScrollY = getScrollY() + ((reentryThreshold - metrics.rawProgress) * metrics.scale);
+      }
+
+      if (nextProgress === null) {
+        lockedProgressRef.current = null;
+        releaseOriginScrollYRef.current = null;
+        pinnedScrollYRef.current = null;
+        return false;
+      }
+
+      const leavingAnimationRange = (nextProgress === 0 && scrollingUp)
+        || (nextProgress === lastLockedPosition && scrollingDown);
+
+      preventDefault();
+
+      if (boundaryScrollY !== null) {
+        scrollToY(boundaryScrollY);
+      }
+
+      if (pinnedScrollYRef.current === null || boundaryScrollY !== null) {
+        pinnedScrollYRef.current = boundaryScrollY ?? getScrollY();
+      }
+      lockedProgressRef.current = nextProgress;
+      applyProjectStack(nextProgress);
+
+      if (leavingAnimationRange) {
+        if (scrollingDown) projectExitedBottomRef.current = true;
+        const releaseBaseProgress = boundaryScrollY !== null && currentProgress !== null
+          ? currentProgress
+          : metrics.rawProgress;
+        releaseCarryRef.current = (nextProgress - releaseBaseProgress) * metrics.scale;
+        releaseOriginScrollYRef.current = pinnedScrollYRef.current ?? getScrollY();
+        pinnedScrollYRef.current = null;
+
+        if (Math.abs(releaseCarryRef.current) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+          releaseCarryRef.current = 0;
+          lockedProgressRef.current = null;
+          releaseOriginScrollYRef.current = null;
+        }
+      }
+
+      return true;
+    };
+
+    const handleProjectWheel = (event) => {
+      handlePinnedScrollDelta({
+        deltaY: event.deltaY,
+        preventDefault: () => event.preventDefault(),
+      });
+    };
+
+    const handleProjectTouchStart = (event) => {
+      if (!isMobileMode() || event.touches.length !== 1) {
+        projectTouchRef.current = null;
+        return;
+      }
+
+      const eventTarget = event.target;
+      const hasNativeTouchBehavior = eventTarget instanceof Element
+        && eventTarget.closest(
+          ".figma-siteheader, a, button, input, textarea, select, [role='button'], .mobile-carousel__item",
+        );
+      projectTouchRef.current = {
+        lastY: event.touches[0].clientY,
+        eligible: !hasNativeTouchBehavior,
+      };
+    };
+
+    const handleProjectTouchMove = (event) => {
+      const touchState = projectTouchRef.current;
+      if (!touchState || event.touches.length !== 1) {
+        return;
+      }
+
+      if (!touchState.eligible) {
+        return;
+      }
+
+      const nextY = event.touches[0].clientY;
+      const deltaY = touchState.lastY - nextY;
+      if (Math.abs(deltaY) < 0.5) {
+        return;
+      }
+
+      if (!event.cancelable) {
+        touchState.lastY = nextY;
+        return;
+      }
+
+      const handled = handlePinnedScrollDelta({
+        deltaY,
+        preventDefault: () => event.preventDefault(),
+      });
+
+      touchState.lastY = nextY;
+
+      if (handled && pinnedScrollYRef.current !== null) {
+        scrollToY(pinnedScrollYRef.current);
+      }
+    };
+
+    const handleProjectTouchEnd = () => {
+      projectTouchRef.current = null;
     };
 
     let frameId = 0;
@@ -673,13 +1135,19 @@ export default function AterraAndMobileV2Scene() {
 
       frameId = window.requestAnimationFrame(() => {
         frameId = 0;
-        apply();
+        syncProjectStack();
       });
     };
 
-    apply();
-    const scrollContainer = rootElement.closest(".figma-page") || window;
-    scrollContainer.addEventListener("scroll", scheduleApply, { passive: true });
+    syncProjectStack();
+    const wheelOptions = { capture: true, passive: false };
+    const touchOptions = { capture: true, passive: false };
+    scrollTarget.addEventListener("scroll", scheduleApply, { passive: true });
+    scrollTarget.addEventListener("wheel", handleProjectWheel, wheelOptions);
+    scrollTarget.addEventListener("touchstart", handleProjectTouchStart, { capture: true, passive: false });
+    scrollTarget.addEventListener("touchmove", handleProjectTouchMove, touchOptions);
+    scrollTarget.addEventListener("touchend", handleProjectTouchEnd, { capture: true, passive: true });
+    scrollTarget.addEventListener("touchcancel", handleProjectTouchEnd, { capture: true, passive: true });
     window.addEventListener("scroll", scheduleApply, { passive: true });
     window.addEventListener("resize", scheduleApply);
     window.visualViewport?.addEventListener("resize", scheduleApply);
@@ -696,12 +1164,18 @@ export default function AterraAndMobileV2Scene() {
       if (frameId !== 0) {
         window.cancelAnimationFrame(frameId);
       }
-      scrollContainer.removeEventListener("scroll", scheduleApply);
+      scrollTarget.removeEventListener("scroll", scheduleApply);
+      scrollTarget.removeEventListener("wheel", handleProjectWheel, true);
+      scrollTarget.removeEventListener("touchstart", handleProjectTouchStart, true);
+      scrollTarget.removeEventListener("touchmove", handleProjectTouchMove, true);
+      scrollTarget.removeEventListener("touchend", handleProjectTouchEnd, true);
+      scrollTarget.removeEventListener("touchcancel", handleProjectTouchEnd, true);
       window.removeEventListener("scroll", scheduleApply);
       window.removeEventListener("resize", scheduleApply);
       window.visualViewport?.removeEventListener("resize", scheduleApply);
       window.visualViewport?.removeEventListener("scroll", scheduleApply);
       observer?.disconnect();
+      resetProjectStack();
     };
   }, []);
 
@@ -709,30 +1183,30 @@ export default function AterraAndMobileV2Scene() {
     <main className="figma-page figma-and-mobile-page">
       <div ref={rootRef} data-figma-mode="desktop" className="figma-root figma-node figma-and-mobile-root scene-root-1-10" title={"main (1:10)"}>
         <SiteHeader />
-        <img className="figma-node node-main-group_33-1-813" title={"Group 33 (1:813)"} src="/generated-assets/vectors/1_813.png" alt={"Group 33"} />
-        <img className="figma-node node-main-group_34-1-820-static" title={"Group 34 static"} src="/generated-assets/static-img-main.png" alt={"static-img-main"} />
-        <img ref={whyMovableRef} className="figma-node node-main-group_34-1-820" title={"Group 34 (1:820)"} src="/generated-assets/dynamic-img-main.png" alt={"dynamic-img-main"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_33-1-813" title={"Group 33 (1:813)"} src="/generated-assets/vectors/1_813.png" alt={"Group 33"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_34-1-820-static" title={"Group 34 static"} src="/generated-assets/static-img-main.png" alt={"static-img-main"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_34-1-820" title={"Group 34 (1:820)"} src="/generated-assets/dynamic-img-main.png" alt={"dynamic-img-main"} />
         <div className="figma-node node-main-rectangle_111-1-11" title={"Rectangle 111 (1:11)"} />
-        <img className="figma-node node-main-group_51-1-12" title={"Group 51 (1:12)"} src="/generated-assets/vectors/1_12.png" alt={"Group 51"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_51-1-12" title={"Group 51 (1:12)"} src="/generated-assets/vectors/1_12.png" alt={"Group 51"} />
         <div className="figma-node node-main-vector_1-1-15" title={"Vector 1 (1:15)"}>
-          <img className="figma-vec-desktop node-main-vector_1-1-15-vec-d" src="/generated-assets/vectors/1_15.png" alt={"Vector 1"} />
-          <img className="figma-vec-mobile node-main-vector_1-1-15-vec-m" src="/generated-assets/vectors/1_862.png" alt={"Vector 1"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-main-vector_1-1-15-vec-d" src="/generated-assets/vectors/1_15.png" alt={"Vector 1"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-main-vector_1-1-15-vec-m" src="/generated-assets/vectors/1_862.png" alt={"Vector 1"} />
         </div>
         <div className="figma-node node-main-photo_2026-04-10_12-04-50_1-1-863" title={"photo_2026-04-10_12-04-50 1 (1:863)"} />
-        <img className="figma-node node-main-mask_group-1-16" title={"Mask group (1:16)"} src="/generated-assets/vectors/1_16.png" alt={"Mask group"} />
-        <img className="figma-node node-main--_-_1-1-19" title={"часть статика 1 (1:19)"} src="/generated-assets/vectors/1_19.png" alt={"часть статика 1"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-mask_group-1-16" title={"Mask group (1:16)"} src="/generated-assets/vectors/1_16.png" alt={"Mask group"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main--_-_1-1-19" title={"часть статика 1 (1:19)"} src="/generated-assets/vectors/1_19.png" alt={"часть статика 1"} />
         <div className="figma-node node-main-image_40-1-60" title={"image 40 (1:60)"} />
         <div className="figma-node node-main-photo_2026-04-10_12-04-50-photoroom_1-1-61" title={"photo_2026-04-10_12-04-50-Photoroom 1 (1:61)"} />
         <p className="figma-node node-main--_-_-1-62" title={"сила русской земли (1:62)"}>{"сила русской земли"}</p>
-        <img className="figma-node node-main-vector_5-1-867" title={"Vector 5 (1:867)"} src="/generated-assets/vectors/1_867.png" alt={"Vector 5"} />
-        <img className="figma-node node-main-group_29-1-868" title={"Group 29 (1:868)"} src="/generated-assets/vectors/1_868.png" alt={"Group 29"} />
-        <img className="figma-node node-main-vector_6-1-875" title={"Vector 6 (1:875)"} src="/generated-assets/vectors/1_875.png" alt={"Vector 6"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_5-1-867" title={"Vector 5 (1:867)"} src="/generated-assets/vectors/1_867.png" alt={"Vector 5"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_29-1-868" title={"Group 29 (1:868)"} src="/generated-assets/optimized/mobile-group-29.webp" alt={"Group 29"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_6-1-875" title={"Vector 6 (1:875)"} src="/generated-assets/vectors/1_875.png" alt={"Vector 6"} />
         <p className="figma-node node-main--_-_-_-_-1-63" title={"Инжиниринговые услуги для нефтегазовой промышленности (1:63)"}>{"Инжиниринговые услуги \nдля нефтегазовой промышленности"}</p>
         <p className="figma-node node-main--_-_---_-_-_-_-1-64" title={"Текст в две-три строчки, подробнее раскрывающий заголовок (1:64)"}>{"Текст в две-три строчки, подробнее раскрывающий заголовок"}</p>
         <div
           className="figma-node node-main-frame_30-1-65"
           title={"Frame 30 (1:65)"}
-          onClick={handleContactClick}
+          {...getButtonLikeProps(handleContactClick, { label: "Связаться" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_30-1-66" title={"Связаться (1:66)"}>{"Связаться"}</p>
@@ -741,13 +1215,13 @@ export default function AterraAndMobileV2Scene() {
         <div className="figma-node node-main-rectangle_117-1-68" title={"Rectangle 117 (1:68)"} />
         <div ref={(node) => { carouselSlideRefs.current[1] = node; }} className="figma-node node-main-rectangle_118-1-69 mobile-carousel__item" title={"Rectangle 118 (1:69)"} />
         <div ref={(node) => { carouselSlideRefs.current[2] = node; }} className="figma-node node-main-rectangle_119-1-70 mobile-carousel__item" title={"Rectangle 119 (1:70)"} />
-        <img className="figma-node node-main-mask_group-1-72" title={"Mask group (1:72)"} src="/generated-assets/vectors/1_72.png" alt={"Mask group"} />
-        <img className="figma-node node-main-serv" src="/generated-assets/main-serv.png" alt={"Main services"} />
-        <img className="figma-node node-main-group_9-1-78" title={"Group 9 (1:78)"} src="/generated-assets/vectors/1_78.png" alt={"Group 9"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-mask_group-1-72" title={"Mask group (1:72)"} src="/generated-assets/vectors/1_72.png" alt={"Mask group"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-serv" src="/generated-assets/main-serv.png" alt={"Main services"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_9-1-78" title={"Group 9 (1:78)"} src="/generated-assets/vectors/1_78.png" alt={"Group 9"} />
         <div
           className="figma-node node-main-frame_32-1-83"
           title={"Frame 32 (1:83)"}
-          onClick={() => navigateToService(1)}
+          {...getButtonLikeProps(() => navigateToService(1), { label: "Подробнее о второй услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_32-1-84" title={"Подробнее (1:84)"}>{"Подробнее"}</p>
@@ -756,7 +1230,7 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-frame_33-1-85"
           title={"Frame 33 (1:85)"}
-          onClick={() => navigateToService(2)}
+          {...getButtonLikeProps(() => navigateToService(2), { label: "Подробнее о третьей услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_33-1-86" title={"Подробнее (1:86)"}>{"Подробнее"}</p>
@@ -765,7 +1239,7 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-frame_34-1-87"
           title={"Frame 34 (1:87)"}
-          onClick={navigateToEquipmentPage}
+          {...getButtonLikeProps(navigateToEquipmentPage, { label: "Подробнее об оборудовании" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_34-1-88" title={"Подробнее (1:88)"}>{"Подробнее"}</p>
@@ -773,7 +1247,7 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-frame_31-1-89"
           title={"Frame 31 (1:89)"}
-          onClick={() => navigateToService(0)}
+          {...getButtonLikeProps(() => navigateToService(0), { label: "Подробнее о первой услуге" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_31-1-90" title={"Подробнее (1:90)"}>{"Подробнее"}</p>
@@ -782,7 +1256,7 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-frame_35-1-91"
           title={"Frame 35 (1:91)"}
-          onClick={navigateToAboutPage}
+          {...getButtonLikeProps(navigateToAboutPage, { label: "Подробнее о компании" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_35-1-92" title={"Подробнее (1:92)"}>{"Подробнее"}</p>
@@ -795,19 +1269,19 @@ export default function AterraAndMobileV2Scene() {
         <p className="figma-node node-main--_-1-99" title={"о нас (1:99)"}>{"о нас"}</p>
         <p className="figma-node node-main-1-100" title={"услуги (1:100)"}>{"услуги"}</p>
         <p className="figma-node node-main--_-_-1-101" title={"Инструменты и оборудование (1:101)"}>{"Инструменты\nи оборудование"}</p>
-        <p className="figma-node node-main--_-1-102" title={"перспективные проекты (1:102)"}>{"перспективные проекты"}</p>
-        <p className="figma-node node-main--_-_-1-103" title={"почему выбирают нас (1:103)"}>{"почему выбирают нас"}</p>
+        <p ref={projectTitleRef} className="figma-node node-main--_-1-102" title={"перспективные проекты (1:102)"}>{"перспективные проекты"}</p>
+        <p ref={whyTitleRef} className="figma-node node-main--_-_-1-103" title={"почему выбирают нас (1:103)"}>{"почему выбирают нас"}</p>
         <p className="figma-node node-main--_-_-1-104" title={"почему выбирают нас (1:104)"}>{"почему выбирают нас"}</p>
         <p className="figma-node node-main-1-105" title={"Вакансии (1:105)"}>{"Вакансии"}</p>
         <p className="figma-node node-main-1-106" title={"Контакты (1:106)"}>{"Контакты"}</p>
         <p ref={statsAnchorRef} data-stat-group="1" className="figma-node node-main-850-1-107" title={"850 (1:107)"}>{"850"}</p>
         <p data-stat-group="2" className="figma-node node-main-130-1-108" title={"130 (1:108)"}>{"130"}</p>
         <p data-stat-group="3" className="figma-node node-main-30-1-109" title={"30 (1:109)"}>{"30"}</p>
-        <p className="figma-node node-main--_-_-_-1-111" title={"Разрядка скважин после ГРП (1:111)"}>{"Разрядка  скважин после ГРП"}</p>
+        <p className="figma-node node-main--_-_-_-1-111" title={visibleServices[0]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[0]?.title || ""}</p>
         <p data-stat-group="1" className="figma-node node-main--_-_-_-1-121" title={"успешных операций по разрядке (1:121)"}>{"успешных операций по разрядке"}</p>
         <p className="figma-node node-main--_-_-_-_-_-1-122" title={"Собственная производственная база в г. Нефтеюганск. (1:122)"}>{"Собственная производственная база в г. Нефтеюганск."}</p>
         <p className="figma-node node-main--_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-1-123" title={vacanciesIntro || "Вводный текст вакансий"} style={CMS_TEXT_STYLE}>{vacanciesIntro}</p>
-        <p className="figma-node node-main--79999999999_email-mail-ru_-tg12345_-_---_-_12-1-124" title={"+79999999999 email@mail.ru @tg12345 ул. Такая-то, д. 12 (1:124)"}>{"+79999999999\n\nemail@mail.ru\n\n@tg12345\n\nул. Такая-то, д. 12"}</p>
+        <p className="figma-node node-main--79999999999_email-mail-ru_-tg12345_-_---_-_12-1-124" title={contactsText} style={CMS_TEXT_STYLE}>{contactsText}</p>
         <p className="figma-node node-main--_-_-1-125" title={"Опытный партнер «РН-Юганскнефтегаз» (1:125)"}>{"Опытный партнер «РН-Юганскнефтегаз»"}</p>
         <p data-stat-group="2" className="figma-node node-main-1-126" title={"специалистов (1:126)"}>{"специалистов"}</p>
         <p data-stat-group="3" className="figma-node node-main--_-1-127" title={"единиц техники (1:127)"}>{"единиц техники"}</p>
@@ -820,6 +1294,7 @@ export default function AterraAndMobileV2Scene() {
             heading={project.heading}
             descriptionLines={project.descriptionLines}
             photoNode={project.photoNode}
+            photoStyle={project.photoStyle}
             projectRef={(node) => { projectRefs.current[projectIndex] = node; }}
             photoRef={(node) => { photoRefs.current[projectIndex] = node; }}
           />
@@ -827,86 +1302,95 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-group_8-1-137"
           title={"Предыдущая вакансия"}
-          onClick={() => handleVacancyStep(-1)}
+          {...getButtonLikeProps(() => handleVacancyStep(-1), {
+            disabled: !hasMultipleVacancies,
+            label: "Предыдущая вакансия",
+          })}
           style={{ cursor: hasMultipleVacancies ? "pointer" : "default", opacity: hasMultipleVacancies ? 1 : 0.45 }}
         >
-          <img className="vacancy-arrow-btn" src="/generated-assets/left_button.png" alt={"left"} />
+          <img loading="lazy" decoding="async" className="vacancy-arrow-btn" src="/generated-assets/left_button.png" alt={"left"} />
         </div>
         <div
           className="figma-node node-main-group_7-1-140"
           title={"Следующая вакансия"}
-          onClick={() => handleVacancyStep(1)}
+          {...getButtonLikeProps(() => handleVacancyStep(1), {
+            disabled: !hasMultipleVacancies,
+            label: "Следующая вакансия",
+          })}
           style={{ cursor: hasMultipleVacancies ? "pointer" : "default", opacity: hasMultipleVacancies ? 1 : 0.45 }}
         >
-          <img className="vacancy-arrow-btn" src="/generated-assets/right_button.png" alt={"right"} />
+          <img loading="lazy" decoding="async" className="vacancy-arrow-btn" src="/generated-assets/right_button.png" alt={"right"} />
         </div>
         <div className="figma-node node-main-rectangle_125-1-143" title={"Rectangle 125 (1:143)"} />
         <div className="figma-node node-main-rectangle_127-1-144" title={"Rectangle 127 (1:144)"} />
-        <p className="figma-node node-main--_-1-145" title={activeVacancy?.title || "название должности"} style={CMS_TEXT_STYLE}>{activeVacancy?.title || "название должности"}</p>
+        <p className="figma-node node-main--_-1-145" title={activeVacancy?.title || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.title || ""}</p>
         <p className="figma-node node-main--_1-1-146" title={vacancyRequirements[0] || "Требование 1"} style={CMS_TEXT_STYLE}>{vacancyRequirements[0] || "Требование 1"}</p>
         <p className="figma-node node-main--_2-1-147" title={vacancyRequirements[1] || "Требование 2"} style={CMS_TEXT_STYLE}>{vacancyRequirements[1] || "Требование 2"}</p>
         <p className="figma-node node-main--_3-1-148" title={vacancyRequirements[2] || "Требование 3"} style={CMS_TEXT_STYLE}>{vacancyRequirements[2] || "Требование 3"}</p>
-        <p className="figma-node node-main--_-_-_-_-1-149" title={activeVacancy?.details || "Дополнительная информация в свободной форме"} style={CMS_TEXT_STYLE}>{activeVacancy?.details || "Дополнительная информация в свободной форме"}</p>
+        <p className="figma-node node-main--_-_-_-_-1-149" title={activeVacancy?.details || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.details || ""}</p>
         <div
           className="figma-node node-main-frame_39-1-150"
-          title={activeVacancy?.applyLabel || "Отправить резюме"}
-          onClick={handleVacancyApply}
+          title={activeVacancy?.applyLabel || ""}
+          {...getButtonLikeProps(handleVacancyApply, {
+            disabled: !activeVacancy?.applyLink,
+            label: activeVacancy?.applyLabel || "Вакансий нет",
+          })}
           style={{ cursor: activeVacancy?.applyLink ? "pointer" : "default", opacity: activeVacancy?.applyLink ? 1 : 0.55 }}
         >
-          <p className="figma-node node-main-frame_39--_-1-151" title={activeVacancy?.applyLabel || "Отправить резюме"} style={CMS_TEXT_STYLE}>{activeVacancy?.applyLabel || "Отправить резюме"}</p>
+          <p className="figma-node node-main-frame_39--_-1-151" title={activeVacancy?.applyLabel || ""} style={CMS_TEXT_STYLE}>{activeVacancy?.applyLabel || ""}</p>
         </div>
         <div
           className="figma-node node-main-menu-1-886"
           title={"Menu (1:886)"}
         >
-          <img className="figma-node node-main-menu-vector_7-i1-886-880-1275" title={"Vector 7 (I1:886;880:1275)"} src="/generated-assets/vectors/I1_886_880_1275.png" alt={"Vector 7"} />
-          <img className="figma-node node-main-menu-vector_8-i1-886-880-1276" title={"Vector 8 (I1:886;880:1276)"} src="/generated-assets/vectors/I1_886_880_1276.png" alt={"Vector 8"} />
-          <img className="figma-node node-main-menu-vector_9-i1-886-880-1277" title={"Vector 9 (I1:886;880:1277)"} src="/generated-assets/vectors/I1_886_880_1277.png" alt={"Vector 9"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-menu-vector_7-i1-886-880-1275" title={"Vector 7 (I1:886;880:1275)"} src="/generated-assets/vectors/I1_886_880_1275.png" alt={"Vector 7"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-menu-vector_8-i1-886-880-1276" title={"Vector 8 (I1:886;880:1276)"} src="/generated-assets/vectors/I1_886_880_1276.png" alt={"Vector 8"} />
+          <img loading="lazy" decoding="async" className="figma-node node-main-menu-vector_9-i1-886-880-1277" title={"Vector 9 (I1:886;880:1277)"} src="/generated-assets/vectors/I1_886_880_1277.png" alt={"Vector 9"} />
         </div>
         <div className="figma-node node-main-group_28-1-904" title={"Group 28 (1:904)"}>
           <div ref={(node) => { crackRefs.current[0] = node; }} className="figma-node node-main-group_28-group_9-1-905 services-crack__group" title={"Group 9 (1:905)"}>
-            <img className="figma-node node-main-group_9-vector_18-221-80" title={"Vector 18 (221:80)"} src="/generated-assets/vectors/221_80.png" alt={"Vector 18"} />
-            <img className="figma-node node-main-group_9-vector_19-221-81" title={"Vector 19 (221:81)"} src="/generated-assets/vectors/221_81.png" alt={"Vector 19"} />
-            <img className="figma-node node-main-group_9-vector_20-221-82" title={"Vector 20 (221:82)"} src="/generated-assets/vectors/221_82.png" alt={"Vector 20"} />
-            <img className="figma-node node-main-group_9-vector_21-221-83" title={"Vector 21 (221:83)"} src="/generated-assets/vectors/221_83.png" alt={"Vector 21"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_18-221-80" title={"Vector 18 (221:80)"} src="/generated-assets/vectors/221_80.png" alt={"Vector 18"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_19-221-81" title={"Vector 19 (221:81)"} src="/generated-assets/vectors/221_81.png" alt={"Vector 19"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_20-221-82" title={"Vector 20 (221:82)"} src="/generated-assets/vectors/221_82.png" alt={"Vector 20"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_9-vector_21-221-83" title={"Vector 21 (221:83)"} src="/generated-assets/vectors/221_83.png" alt={"Vector 21"} />
           </div>
-          <p className="figma-node node-main-group_28--_-_-1-910" title={"Разрядка после ГРП (1:910)"}>{"Разрядка   \nпосле ГРП"}</p>
+          <p className="figma-node node-main-group_28--_-_-1-910" title={visibleServices[0]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[0]?.title || ""}</p>
           <p className="figma-node node-main-group_28-1-911" title={"скважин (1:911)"}>{"скважин "}</p>
         </div>
         <div className="figma-node node-main-group_30-1-912" title={"Group 30 (1:912)"}>
           <div ref={(node) => { crackRefs.current[1] = node; }} className="figma-node node-main-group_30-group_12-1-913 services-crack__group" title={"Group 12 (1:913)"}>
-            <img className="figma-node node-main-group_10-vector_26-221-157" title={"Vector 26 (221:157)"} src="/generated-assets/vectors/221_157.png" alt={"Vector 26"} />
-            <img className="figma-node node-main-group_10-vector_27-221-158" title={"Vector 27 (221:158)"} src="/generated-assets/vectors/221_158.png" alt={"Vector 27"} />
-            <img className="figma-node node-main-group_10-vector_28-221-159" title={"Vector 28 (221:159)"} src="/generated-assets/vectors/221_159.png" alt={"Vector 28"} />
-            <img className="figma-node node-main-group_10-vector_29-221-160" title={"Vector 29 (221:160)"} src="/generated-assets/vectors/221_160.png" alt={"Vector 29"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_26-221-157" title={"Vector 26 (221:157)"} src="/generated-assets/vectors/221_157.png" alt={"Vector 26"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_27-221-158" title={"Vector 27 (221:158)"} src="/generated-assets/vectors/221_158.png" alt={"Vector 27"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_28-221-159" title={"Vector 28 (221:159)"} src="/generated-assets/vectors/221_159.png" alt={"Vector 28"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_10-vector_29-221-160" title={"Vector 29 (221:160)"} src="/generated-assets/vectors/221_160.png" alt={"Vector 29"} />
           </div>
-          <p className="figma-node node-main-group_30--_-_-_-1-919" title={"Техническое сопровождение спуска обсадных колонн (1:919)"}>{"Техническое\nсопровождение спуска\nобсадных колонн"}</p>
+          <p className="figma-node node-main-group_30--_-_-_-1-919" title={visibleServices[2]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[2]?.title || ""}</p>
         </div>
         <div className="figma-node node-main-group_31-1-920" title={"Group 31 (1:920)"}>
           <div ref={(node) => { crackRefs.current[2] = node; }} className="figma-node node-main-group_31-group_11-1-921 services-crack__group" title={"Group 11 (1:921)"}>
-            <img className="figma-node node-main-group_11-vector_30-221-163" title={"Vector 30 (221:163)"} src="/generated-assets/vectors/221_163.png" alt={"Vector 30"} />
-            <img className="figma-node node-main-group_11-vector_31-221-164" title={"Vector 31 (221:164)"} src="/generated-assets/vectors/221_164.png" alt={"Vector 31"} />
-            <img className="figma-node node-main-group_11-vector_32-221-165" title={"Vector 32 (221:165)"} src="/generated-assets/vectors/221_165.png" alt={"Vector 32"} />
-            <img className="figma-node node-main-group_11-vector_33-221-166" title={"Vector 33 (221:166)"} src="/generated-assets/vectors/221_166.png" alt={"Vector 33"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_30-221-163" title={"Vector 30 (221:163)"} src="/generated-assets/vectors/221_163.png" alt={"Vector 30"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_31-221-164" title={"Vector 31 (221:164)"} src="/generated-assets/vectors/221_164.png" alt={"Vector 31"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_32-221-165" title={"Vector 32 (221:165)"} src="/generated-assets/vectors/221_165.png" alt={"Vector 32"} />
+            <img loading="lazy" decoding="async" className="figma-node node-main-group_11-vector_33-221-166" title={"Vector 33 (221:166)"} src="/generated-assets/vectors/221_166.png" alt={"Vector 33"} />
           </div>
-          <p className="figma-node node-main-group_31--_-_-1-928" title={"Работы с применением верхнего силового привода (1:928)"}>{"Работы с применением\nверхнего силового\nпривода"}</p>
+          <p className="figma-node node-main-group_31--_-_-1-928" title={visibleServices[1]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[1]?.title || ""}</p>
         </div>
-        <img className="figma-node node-main-group_32-1-929" title={"Group 32 (1:929)"} src="/generated-assets/vectors/1_929.png" alt={"Group 32"} />
-        <img className="figma-node node-main-vector_10-1-945" title={"Vector 10 (1:945)"} src="/generated-assets/vectors/1_945.png" alt={"Vector 10"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_32-1-929" title={"Group 32 (1:929)"} src="/generated-assets/vectors/1_929.png" alt={"Group 32"} />
+        <img loading="lazy" decoding="async" className="figma-node node-main-vector_10-1-945" title={"Vector 10 (1:945)"} src="/generated-assets/vectors/1_945.png" alt={"Vector 10"} />
         <p className="figma-node node-main--_-1-946" title={"Электрическая лаборатория (1:946)"}>{"Электрическая лаборатория"}</p>
         <p className="figma-node node-main--_-1-947" title={"Электрическая лаборатория (1:947)"}>{"Электрическая лаборатория"}</p>
         <div className="figma-node node-main-rectangle_126-1-152" title={"Rectangle 126 (1:152)"} />
         <p className="figma-node node-main--_-_-_-_-_-_-_-_-_-1-153" title={"О нас Услуги Оборудование Перспективные проекты Почему выбирают нас Вакансии (1:153)"}>{"О нас\n\nУслуги\n\nОборудование \n\nПерспективные проекты\n\nПочему выбирают нас\n\nВакансии"}</p>
-        <img className="figma-node node-main-group_10-1-154" title={"Group 10 (1:154)"} src="/generated-assets/vectors/1_154.png" alt={"Group 10"} />
-        <p className="figma-node node-main--_-_-_-_-1-159" title={"Техническое сопровождение спуска обсадных колонн (1:159)"}>{"Техническое сопровождение  спуска обсадных колонн"}</p>
-        <img className="figma-node node-main-group_11-1-160" title={"Group 11 (1:160)"} src="/generated-assets/vectors/1_160.png" alt={"Group 11"} />
-        <p className="figma-node node-main--_-_-_-_-_-1-165" title={"Работы с применением верхнего силового привода (1:165)"}>{"Работы  с применением верхнего  силового привода"}</p>
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_10-1-154" title={"Group 10 (1:154)"} src="/generated-assets/vectors/1_154.png" alt={"Group 10"} />
+        <p className="figma-node node-main--_-_-_-_-1-159" title={visibleServices[2]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[2]?.title || ""}</p>
+        <img loading="lazy" decoding="async" className="figma-node node-main-group_11-1-160" title={"Group 11 (1:160)"} src="/generated-assets/vectors/1_160.png" alt={"Group 11"} />
+        <p className="figma-node node-main--_-_-_-_-_-1-165" title={visibleServices[1]?.title || ""} style={CMS_TEXT_STYLE}>{visibleServices[1]?.title || ""}</p>
         <div className="figma-node node-main-vector_10-1-166" title={"Vector 10 (1:166)"} />
         <p className="figma-node node-main-1-167" title={"партнеры (1:167)"}>{"партнеры"}</p>
         <div
           className="figma-node node-main-frame_40-1-168"
           title={"Frame 40 (1:168)"}
-          onClick={scrollToPageTop}
+          {...getButtonLikeProps(scrollToPageTop, { label: "Наверх" })}
           style={{ cursor: "pointer" }}
         >
           <p className="figma-node node-main-frame_40-1-169" title={"Наверх (1:169)"}>{"Наверх"}</p>
@@ -920,7 +1404,7 @@ export default function AterraAndMobileV2Scene() {
           <div ref={partnersTrackRef} className="partners-marquee__track">
             <div ref={partnersStripRef} className="partners-marquee__strip" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`${logo.alt}-${logoIndex}`}
                   className="partners-marquee__logo"
                   src={logo.src}
@@ -936,7 +1420,7 @@ export default function AterraAndMobileV2Scene() {
             </div>
             <div className="partners-marquee__strip" aria-hidden="true" style={{ "--partners-strip-width": partnersStripWidth }}>
               {partnerLogos.map((logo, logoIndex) => (
-                <img
+                <img loading="lazy" decoding="async"
                   key={`dup-${logo.alt}-${logoIndex}`}
                   aria-hidden="true"
                   className="partners-marquee__logo"
@@ -956,15 +1440,15 @@ export default function AterraAndMobileV2Scene() {
         <div
           className="figma-node node-main-logo-1-195"
           title={"logo (1:195)"}
-          onClick={navigateToBrandPage}
+          {...getButtonLikeProps(navigateToBrandPage, { label: "На главную" })}
           style={{ cursor: "pointer" }}
         >
-          <img className="figma-vec-desktop node-main-logo-1-195-vec-d" src="/generated-assets/vectors/1_195.png" alt={"logo"} />
-          <img className="figma-vec-mobile node-main-logo-1-195-vec-m" src="/generated-assets/vectors/1_1008.png" alt={"logo"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-main-logo-1-195-vec-d" src="/generated-assets/vectors/1_195.png" alt={"logo"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-main-logo-1-195-vec-m" src="/generated-assets/vectors/1_1008.png" alt={"logo"} />
         </div>
         <div className="figma-node node-main-group_41-1-221" title={"Group 41 (1:221)"}>
-          <img className="figma-vec-desktop node-main-group_41-1-221-vec-d" src="/generated-assets/vectors/1_221.png" alt={"Group 41"} />
-          <img className="figma-vec-mobile node-main-group_41-1-221-vec-m" src="/generated-assets/vectors/1_1034.png" alt={"Group 41"} />
+          <img loading="lazy" decoding="async" className="figma-vec-desktop node-main-group_41-1-221-vec-d" src="/generated-assets/vectors/1_221.png" alt={"Group 41"} />
+          <img loading="lazy" decoding="async" className="figma-vec-mobile node-main-group_41-1-221-vec-m" src="/generated-assets/vectors/1_1034.png" alt={"Group 41"} />
         </div>
         <div className="contacts-and-mobile-wrapper">
           <ContactsSlide />

@@ -1,6 +1,11 @@
 import { useEffect } from "react";
-import { getDefaultCmsContent, getServiceResultImageSet } from "./cmsContent";
+import { getDefaultCmsContent, getServiceResultImageSrc } from "./cmsContent";
 import { useCmsContent } from "./CmsContentContext";
+import {
+  DEFAULT_SERVICE_ACTION_LINK,
+  isExternalActionLink,
+  normalizeActionLink,
+} from "../actionLinks";
 
 const DESKTOP_SERVICE_BINDINGS = [
   {
@@ -305,7 +310,7 @@ function getEquipmentImageSrc(image) {
 }
 
 function setImageOnSelectors(rootElement, selectors, src) {
-  if (!selectors || !src) {
+  if (!selectors) {
     return;
   }
 
@@ -317,11 +322,17 @@ function setImageOnSelectors(rootElement, selectors, src) {
     }
 
     if (element.tagName === "IMG") {
-      element.setAttribute("src", src);
+      if (src) {
+        element.setAttribute("src", src);
+        element.style.visibility = "";
+      } else {
+        element.removeAttribute("src");
+        element.style.visibility = "hidden";
+      }
       return;
     }
 
-    element.style.backgroundImage = `url("${src}")`;
+    element.style.backgroundImage = src ? `url("${src}")` : "none";
   });
 }
 
@@ -331,25 +342,33 @@ function bindServiceButton(rootElement, binding, service) {
     return;
   }
 
-  const label = service?.toolsButtonLabel || "";
-  const link = service?.toolsLink || "";
-  const title = label || "Подробнее";
+  const label = service?.toolsButtonLabel?.trim() || "Подробнее";
+  const link = normalizeActionLink(service?.toolsLink, DEFAULT_SERVICE_ACTION_LINK);
+  const title = label;
 
   setTextOnSelectors(rootElement, binding.label, label);
   buttonElement.setAttribute("title", title);
-  buttonElement.style.cursor = link ? "pointer" : "default";
+  buttonElement.style.cursor = "pointer";
+  buttonElement.setAttribute("role", "link");
+  buttonElement.setAttribute("tabindex", "0");
+  buttonElement.setAttribute("aria-label", `${title}: ${service?.title || "услуга"}`);
 
   buttonElement.onclick = () => {
-    if (!link) {
-      return;
-    }
-
-    if (/^(https?:)?\/\//.test(link)) {
+    if (isExternalActionLink(link)) {
       window.open(link, "_blank", "noopener,noreferrer");
       return;
     }
 
     window.location.href = link;
+  };
+
+  buttonElement.onkeydown = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+
+    event.preventDefault();
+    buttonElement.click();
   };
 }
 
@@ -387,8 +406,9 @@ function bindVariantServices(rootElement, variant, services) {
       setImageOnSelectors(rootElement, selectors, getEquipmentImageSrc(service.equipmentImages?.[imageIndex]));
     });
 
-    setImageOnSelectors(rootElement, binding.resultImageDesktopSelectors, getServiceResultImageSet(service, "desktop"));
-    setImageOnSelectors(rootElement, binding.resultImageMobileSelectors, getServiceResultImageSet(service, "mobile"));
+    const resultImageSrc = getServiceResultImageSrc(service);
+    setImageOnSelectors(rootElement, binding.resultImageDesktopSelectors, resultImageSrc);
+    setImageOnSelectors(rootElement, binding.resultImageMobileSelectors, resultImageSrc);
 
     bindServiceButton(rootElement, binding.button, service);
   });

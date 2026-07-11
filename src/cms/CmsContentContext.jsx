@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   createCertificate,
+  CMS_COLLECTION_LIMITS,
   createPartner,
   createService,
   createTeamMember,
@@ -8,9 +9,10 @@ import {
   getDefaultCmsContent,
   normalizeCmsContent,
 } from "./cmsContent";
-import { apiLoadContent, apiSaveContent } from "./cmsApi";
+import { apiDeleteImage, apiLoadContent, apiSaveContent } from "./cmsApi";
 
 const CmsContentContext = createContext(null);
+const NOOP = () => {};
 
 function moveItem(collection, itemId, direction) {
   const currentIndex = collection.findIndex((item) => item.id === itemId);
@@ -30,14 +32,36 @@ function updateItem(collection, itemId, patch) {
   ));
 }
 
-export function CmsContentProvider({ children, onUnauthorized = () => {}, editable = false }) {
+function collectCmsUploadSources(value, sources = new Set()) {
+  if (typeof value === "string") {
+    if (/^\/cms-uploads\/[a-f0-9]{32}\.webp$/.test(value)) sources.add(value);
+    return sources;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectCmsUploadSources(item, sources));
+  } else if (value && typeof value === "object") {
+    Object.values(value).forEach((item) => collectCmsUploadSources(item, sources));
+  }
+  return sources;
+}
+
+export function CmsContentProvider({ children, onUnauthorized = NOOP, editable = false }) {
   const [content, setContentState] = useState(() => getDefaultCmsContent());
   const [loadState, setLoadState] = useState("loading"); // loading | ready | error
   const [saveState, setSaveState] = useState("idle"); // idle | pending | saving | saved | error
   const [saveError, setSaveError] = useState("");
+  const [pendingOperationCount, setPendingOperationCount] = useState(0);
   const pendingSaveRef = useRef(null);
+  const saveQueueRef = useRef(Promise.resolve());
+  const saveVersionRef = useRef(0);
+  const revisionRef = useRef("");
   const isDirtyRef = useRef(false);
   const unauthorizedHandledRef = useRef(false);
+  const contentRef = useRef(content);
+  const pendingOperationsRef = useRef(new Set());
+  const pendingImageCleanupRef = useRef(new Set());
+
+  contentRef.current = content;
 
   const handleUnauthorized = useCallback(() => {
     if (unauthorizedHandledRef.current) return;
@@ -47,33 +71,125 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
   }, [onUnauthorized]);
 
   useEffect(() => {
-    apiLoadContent().then((result) => {
-      if (result.unauthorized) {
-        if (editable) {
-          handleUnauthorized();
-        } else {
-          setLoadState("ready");
+    const controller = new AbortController();
+    let active = true;
+    apiLoadContent({ signal: controller.signal })
+      .then((result) => {
+        if (!active) return;
+        if (result.unauthorized) {
+          if (editable) {
+            handleUnauthorized();
+          } else {
+            setLoadState("ready");
+          }
+          return;
         }
-        return;
-      }
-      if (result.error) {
+        if (result.error) {
+          setLoadState("error");
+          return;
+        }
+        if (result.data) {
+          setContentState(normalizeCmsContent(result.data));
+        }
+        revisionRef.current = result.revision || "";
+        setLoadState("ready");
+      })
+      .catch((error) => {
+        if (!active || error?.name === "AbortError") return;
+        console.error("Failed to load CMS content:", error);
         setLoadState("error");
-        return;
-      }
-      if (result.data) {
-        setContentState(normalizeCmsContent(result.data));
-      }
-      setLoadState("ready");
-    });
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [editable, handleUnauthorized]);
 
   const setContent = useCallback((nextContent) => {
     setContentState((current) => {
       const next = typeof nextContent === "function" ? nextContent(current) : nextContent;
+      const currentUploads = collectCmsUploadSources(current);
+      const nextUploads = collectCmsUploadSources(next);
+      currentUploads.forEach((src) => {
+        if (!nextUploads.has(src)) pendingImageCleanupRef.current.add(src);
+      });
       isDirtyRef.current = true;
       return next;
     });
   }, []);
+
+  const trackAsyncOperation = useCallback((operation) => {
+    const tracked = Promise.resolve(operation);
+    pendingOperationsRef.current.add(tracked);
+    setPendingOperationCount(pendingOperationsRef.current.size);
+    return tracked.finally(() => {
+      pendingOperationsRef.current.delete(tracked);
+      setPendingOperationCount(pendingOperationsRef.current.size);
+    });
+  }, []);
+
+  const cleanupRemovedImages = useCallback(async () => {
+    const usedSources = collectCmsUploadSources(contentRef.current);
+    const candidates = [...pendingImageCleanupRef.current].filter((src) => !usedSources.has(src));
+    await Promise.all(candidates.map(async (src) => {
+      try {
+        await apiDeleteImage(src);
+        pendingImageCleanupRef.current.delete(src);
+      } catch (error) {
+        if (!String(error?.message).includes("still used")) {
+          console.warn(`Unable to remove unused CMS image ${src}:`, error);
+        }
+      }
+    }));
+  }, []);
+
+  const persistContent = useCallback((snapshot, version) => {
+    setSaveState("saving");
+    setSaveError("");
+
+    const request = saveQueueRef.current
+      .catch(() => {})
+      .then(async () => {
+        const result = await apiSaveContent(snapshot, revisionRef.current);
+        if (result.revision) {
+          revisionRef.current = result.revision;
+        }
+        return result;
+      });
+    saveQueueRef.current = request;
+
+    return request
+      .then((result) => {
+        if (result.unauthorized) {
+          handleUnauthorized();
+          return result;
+        }
+
+        if (version !== saveVersionRef.current) {
+          return result;
+        }
+
+        if (result.error) {
+          isDirtyRef.current = true;
+          setSaveState("error");
+          setSaveError(result.error);
+          return result;
+        }
+
+        setSaveState("saved");
+        void cleanupRemovedImages();
+        return result;
+      })
+      .catch((err) => {
+        console.error("Failed to save CMS content:", err);
+        if (version === saveVersionRef.current) {
+          isDirtyRef.current = true;
+          setSaveState("error");
+          setSaveError("Не удалось сохранить изменения.");
+        }
+        return { error: err.message || "Save failed" };
+      });
+  }, [cleanupRemovedImages, handleUnauthorized]);
 
   useEffect(() => {
     if (!editable || loadState !== "ready" || !isDirtyRef.current) return;
@@ -82,32 +198,49 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
     setSaveError("");
 
     if (pendingSaveRef.current) clearTimeout(pendingSaveRef.current);
+    const version = ++saveVersionRef.current;
     pendingSaveRef.current = setTimeout(() => {
-      setSaveState("saving");
-      apiSaveContent(content)
-        .then((result) => {
-          if (result.unauthorized) {
-            handleUnauthorized();
-            return;
-          }
-          if (result.error) {
-            setSaveState("error");
-            setSaveError(result.error);
-            return;
-          }
-          setSaveState("saved");
-        })
-        .catch((err) => {
-          console.error("Failed to save CMS content:", err);
-          setSaveState("error");
-          setSaveError("Не удалось сохранить изменения.");
-        });
+      pendingSaveRef.current = null;
+      void persistContent(content, version);
     }, 600);
 
     return () => {
       if (pendingSaveRef.current) clearTimeout(pendingSaveRef.current);
     };
-  }, [content, editable, handleUnauthorized, loadState]);
+  }, [content, editable, loadState, persistContent]);
+
+  const saveNow = useCallback(async () => {
+    if (!editable || loadState !== "ready") {
+      return { error: "CMS is not ready" };
+    }
+
+    if (pendingOperationsRef.current.size) {
+      await Promise.allSettled([...pendingOperationsRef.current]);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+
+    if (pendingSaveRef.current) {
+      clearTimeout(pendingSaveRef.current);
+      pendingSaveRef.current = null;
+    }
+
+    isDirtyRef.current = false;
+    const version = ++saveVersionRef.current;
+    return persistContent(contentRef.current, version);
+  }, [editable, loadState, persistContent]);
+
+  useEffect(() => {
+    if (!editable) return undefined;
+
+    const handleBeforeUnload = (event) => {
+      if (!["pending", "saving", "error"].includes(saveState)) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [editable, saveState]);
 
   const value = {
     ...content,
@@ -115,15 +248,22 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
     loadState,
     saveState,
     saveError,
+    saveNow,
+    pendingOperationCount,
+    trackAsyncOperation,
     setContent,
     addService() {
-      setContent((c) => ({ ...c, services: [...c.services, createService()] }));
+      setContent((c) => (c.services.length >= CMS_COLLECTION_LIMITS.services
+        ? c
+        : { ...c, services: [...c.services, createService()] }));
     },
     updateService(serviceId, patch) {
       setContent((c) => ({ ...c, services: updateItem(c.services, serviceId, patch) }));
     },
     removeService(serviceId) {
-      setContent((c) => ({ ...c, services: c.services.filter((s) => s.id !== serviceId) }));
+      setContent((c) => (c.services.length <= 3
+        ? c
+        : { ...c, services: c.services.filter((s) => s.id !== serviceId) }));
     },
     moveService(serviceId, direction) {
       setContent((c) => ({ ...c, services: moveItem(c.services, serviceId, direction) }));
@@ -132,7 +272,9 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
       setContent((c) => ({ ...c, vacanciesIntro }));
     },
     addVacancy() {
-      setContent((c) => ({ ...c, vacancies: [...c.vacancies, createVacancy()] }));
+      setContent((c) => (c.vacancies.length >= CMS_COLLECTION_LIMITS.vacancies
+        ? c
+        : { ...c, vacancies: [...c.vacancies, createVacancy()] }));
     },
     updateVacancy(vacancyId, patch) {
       setContent((c) => ({ ...c, vacancies: updateItem(c.vacancies, vacancyId, patch) }));
@@ -150,7 +292,9 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
       }));
     },
     addPartner() {
-      setContent((c) => ({ ...c, partners: [...c.partners, createPartner()] }));
+      setContent((c) => (c.partners.length >= CMS_COLLECTION_LIMITS.partners
+        ? c
+        : { ...c, partners: [...c.partners, createPartner()] }));
     },
     updatePartner(partnerId, patch) {
       setContent((c) => ({ ...c, partners: updateItem(c.partners, partnerId, patch) }));
@@ -162,7 +306,9 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
       setContent((c) => ({ ...c, partners: moveItem(c.partners, partnerId, direction) }));
     },
     addTeamMember() {
-      setContent((c) => ({ ...c, teamMembers: [...c.teamMembers, createTeamMember()] }));
+      setContent((c) => (c.teamMembers.length >= CMS_COLLECTION_LIMITS.teamMembers
+        ? c
+        : { ...c, teamMembers: [...c.teamMembers, createTeamMember()] }));
     },
     updateTeamMember(memberId, patch) {
       setContent((c) => ({ ...c, teamMembers: updateItem(c.teamMembers, memberId, patch) }));
@@ -174,7 +320,9 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
       setContent((c) => ({ ...c, teamMembers: moveItem(c.teamMembers, memberId, direction) }));
     },
     addCertificate() {
-      setContent((c) => ({ ...c, certificates: [...c.certificates, createCertificate()] }));
+      setContent((c) => (c.certificates.length >= CMS_COLLECTION_LIMITS.certificates
+        ? c
+        : { ...c, certificates: [...c.certificates, createCertificate()] }));
     },
     updateCertificate(certId, patch) {
       setContent((c) => ({ ...c, certificates: updateItem(c.certificates, certId, patch) }));
@@ -184,6 +332,9 @@ export function CmsContentProvider({ children, onUnauthorized = () => {}, editab
     },
     moveCertificate(certId, direction) {
       setContent((c) => ({ ...c, certificates: moveItem(c.certificates, certId, direction) }));
+    },
+    updateContacts(patch) {
+      setContent((c) => ({ ...c, contacts: { ...c.contacts, ...patch } }));
     },
     resetContent() {
       setContent(getDefaultCmsContent());

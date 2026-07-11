@@ -17,6 +17,10 @@ export function navigateToPage(page) {
   const nextPage = PAGE_ALIAS[requestedPage] ?? requestedPage;
 
   if (getHashPage() === nextPage) {
+    const mobileContainer = document.querySelector(".figma-mobile-page, .figma-and-mobile-page");
+    if (mobileContainer instanceof HTMLElement) {
+      mobileContainer.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     return;
   }

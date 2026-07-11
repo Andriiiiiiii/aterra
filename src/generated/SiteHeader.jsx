@@ -3,12 +3,16 @@ import { createPortal } from "react-dom";
 import MobileDrawerMenu from "../components/navigation/MobileDrawerMenu";
 import { preloadPageScene } from "../pagePreload";
 import { navigateToPage } from "../pageRouting";
-import { navigateToBrandPage, scrollToPageBottom } from "../components/navigation/navigationUtils";
+import {
+  getButtonLikeProps,
+  navigateToBrandPage,
+  scrollToPageBottom,
+} from "../components/navigation/navigationUtils";
 import "./siteheader.css";
 
 const MOBILE_MENU_QUERY = "(max-width: 1024px)";
 const MOBILE_BASE_WIDTH = 375;
-const MOBILE_MENU_BUTTON_BASE_SIZE = 32;
+const MOBILE_MENU_BUTTON_BASE_SIZE = 44;
 
 function shouldShowMobileMenuButton(headerElement) {
   if (typeof window === "undefined") {
@@ -32,6 +36,8 @@ function shouldShowMobileMenuButton(headerElement) {
 
 export default function SiteHeader() {
   const headerRef = useRef(null);
+  const mobileMenuButtonRef = useRef(null);
+  const restoreMenuFocusRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showMobileMenuButton, setShowMobileMenuButton] = useState(false);
@@ -207,6 +213,7 @@ export default function SiteHeader() {
   }, []);
 
   const handleMenuOpen = useCallback(() => {
+    restoreMenuFocusRef.current = true;
     setMenuOpen(true);
   }, []);
 
@@ -230,9 +237,23 @@ export default function SiteHeader() {
     void preloadPageScene("");
   }, []);
 
+  useEffect(() => {
+    if (menuOpen || !restoreMenuFocusRef.current) {
+      return undefined;
+    }
+
+    restoreMenuFocusRef.current = false;
+    const frameId = window.requestAnimationFrame(() => {
+      mobileMenuButtonRef.current?.focus();
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [menuOpen]);
+
   const mobileMenuButton = showMobileMenuButton && !menuOpen && typeof document !== "undefined"
     ? createPortal(
       <button
+        ref={mobileMenuButtonRef}
         type="button"
         className="sh-menu sh-menu--floating"
         style={mobileMenuButtonStyle ? {
@@ -243,7 +264,7 @@ export default function SiteHeader() {
         } : undefined}
         onClick={handleMenuOpen}
         aria-expanded={menuOpen}
-        aria-label="\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043c\u0435\u043d\u044e"
+        aria-label="Открыть меню"
       >
         <span className="sh-menu-line" />
         <span className="sh-menu-line" />
@@ -256,11 +277,11 @@ export default function SiteHeader() {
   return (
     <>
       <div ref={headerRef} className={`figma-siteheader${scrolled ? " scrolled" : ""}`}>
-        <img
+        <img loading="eager" decoding="async" fetchpriority="high"
           className="sh-logo"
           src="/generated-assets/vectors/718_692.png"
           alt="logo"
-          onClick={navigateToBrandPage}
+          {...getButtonLikeProps(navigateToBrandPage, { label: "На главную" })}
           onMouseEnter={prefetchBrand}
           onFocus={prefetchBrand}
           style={{ cursor: "pointer" }}
@@ -270,7 +291,11 @@ export default function SiteHeader() {
           <button type="button" className="sh-nav-btn" onClick={() => navigateToPage("equipment")} onMouseEnter={prefetchEquipment} onFocus={prefetchEquipment}>{"\u041e\u0431\u043e\u0440\u0443\u0434\u043e\u0432\u0430\u043d\u0438\u0435"}</button>
           <button type="button" className="sh-nav-btn" onClick={() => navigateToPage("about")} onMouseEnter={prefetchAbout} onFocus={prefetchAbout}>{"\u041e \u043a\u043e\u043c\u043f\u0430\u043d\u0438\u0438"}</button>
         </div>
-        <div className="sh-contact" onClick={handleContactClick} style={{ cursor: "pointer" }}>
+        <div
+          className="sh-contact"
+          {...getButtonLikeProps(handleContactClick, { label: "Связаться" })}
+          style={{ cursor: "pointer" }}
+        >
           <span className="sh-contact-text">{"\u0421\u0432\u044f\u0437\u0430\u0442\u044c\u0441\u044f"}</span>
         </div>
       </div>

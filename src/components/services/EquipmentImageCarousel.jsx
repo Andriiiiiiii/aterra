@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const INITIAL_SLOTS = ["center", "left", "right"];
-const AUTO_SWAP_INTERVAL_MS = 2000;
+const AUTO_SWAP_INTERVAL_MS = 4500;
+const TRANSITION_DURATION_MS = 1200;
+
+const ITEM_BASE_SIZES = {
+  desktop: { width: 231, height: 222 },
+  mobile: { width: 205, height: 198 },
+};
 
 const ITEM_CLASSES = {
   desktop: [
@@ -34,27 +40,21 @@ const SLOT_STYLES = {
     left: {
       left: 685,
       top: 1589,
-      width: 192,
-      height: 186,
-      backgroundSize: "100% 100%",
+      scale: 192 / 231,
       filter: "grayscale(1) contrast(1.12) brightness(0.93)",
       zIndex: 2,
     },
     center: {
       left: 887,
       top: 1571,
-      width: 231,
-      height: 222,
-      backgroundSize: "cover",
+      scale: 1,
       filter: "none",
       zIndex: 3,
     },
     right: {
       left: 1128,
       top: 1589,
-      width: 192,
-      height: 186,
-      backgroundSize: "cover",
+      scale: 192 / 231,
       filter: "grayscale(1) contrast(1.3) brightness(0.91)",
       zIndex: 2,
     },
@@ -63,27 +63,21 @@ const SLOT_STYLES = {
     left: {
       left: 0,
       top: 177,
-      width: 192,
-      height: 186,
-      backgroundSize: "100% 100%",
+      scale: 192 / 205,
       filter: "grayscale(1) contrast(1.12) brightness(0.93)",
       zIndex: 2,
     },
     center: {
       left: 196,
       top: 171,
-      width: 205,
-      height: 198,
-      backgroundSize: "cover",
+      scale: 1,
       filter: "none",
       zIndex: 3,
     },
     right: {
       left: 405,
       top: 177,
-      width: 192,
-      height: 186,
-      backgroundSize: "cover",
+      scale: 192 / 205,
       filter: "grayscale(1) contrast(1.3) brightness(0.91)",
       zIndex: 2,
     },
@@ -96,32 +90,34 @@ function figmaUnit(value) {
 
 function buildItemStyle(slotName, variant, imageSrc) {
   const slot = SLOT_STYLES[variant][slotName];
+  const baseSize = ITEM_BASE_SIZES[variant];
   const style = {
     left: figmaUnit(slot.left),
     top: figmaUnit(slot.top),
-    width: figmaUnit(slot.width),
-    height: figmaUnit(slot.height),
+    width: figmaUnit(baseSize.width),
+    height: figmaUnit(baseSize.height),
     backgroundPosition: "center",
     backgroundRepeat: "no-repeat",
-    backgroundSize: slot.backgroundSize,
+    backgroundSize: "contain",
     filter: slot.filter,
+    transform: `scale(${slot.scale})`,
+    transformOrigin: "top left",
     zIndex: slot.zIndex,
     cursor: slotName === "center" ? "default" : "pointer",
     transition:
-      "left 700ms cubic-bezier(0.22, 1, 0.36, 1), top 700ms cubic-bezier(0.22, 1, 0.36, 1), width 700ms cubic-bezier(0.22, 1, 0.36, 1), height 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease",
-    willChange: "left, top, width, height, filter",
+      `left ${TRANSITION_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), top ${TRANSITION_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), transform ${TRANSITION_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), filter ${TRANSITION_DURATION_MS}ms ease`,
+    willChange: "left, top, transform, filter",
+    backgroundImage: imageSrc ? `url("${imageSrc}")` : "none",
   };
-
-  if (imageSrc) {
-    style.backgroundImage = `url("${imageSrc}")`;
-  }
 
   return style;
 }
 
 export default function EquipmentImageCarousel({ variant = "desktop", images = [] }) {
   const [slotsByIndex, setSlotsByIndex] = useState(INITIAL_SLOTS);
+  const [isAutoPlayEnabled, setIsAutoPlayEnabled] = useState(false);
   const nextAutoSlotRef = useRef("left");
+  const itemRefs = useRef([]);
   const itemClasses = ITEM_CLASSES[variant] || ITEM_CLASSES.desktop;
   const itemTitles = ITEM_TITLES[variant] || ITEM_TITLES.desktop;
 
@@ -159,6 +155,47 @@ export default function EquipmentImageCarousel({ variant = "desktop", images = [
   }, [variant]);
 
   useEffect(() => {
+    const firstItem = itemRefs.current.find(Boolean);
+    if (!firstItem) return undefined;
+
+    const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let isNearViewport = false;
+
+    const syncAutoPlay = () => {
+      setIsAutoPlayEnabled(
+        isNearViewport
+        && document.visibilityState !== "hidden"
+        && !reducedMotionQuery?.matches,
+      );
+    };
+
+    const observer = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entries) => {
+        isNearViewport = entries.some((entry) => entry.isIntersecting);
+        syncAutoPlay();
+      }, { rootMargin: "300px 0px" })
+      : null;
+
+    if (observer) {
+      observer.observe(firstItem);
+    } else {
+      isNearViewport = true;
+      syncAutoPlay();
+    }
+
+    document.addEventListener("visibilitychange", syncAutoPlay);
+    reducedMotionQuery?.addEventListener?.("change", syncAutoPlay);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", syncAutoPlay);
+      reducedMotionQuery?.removeEventListener?.("change", syncAutoPlay);
+    };
+  }, [variant]);
+
+  useEffect(() => {
+    if (!isAutoPlayEnabled) return undefined;
+
     const intervalId = window.setInterval(() => {
       setSlotsByIndex((currentSlots) => {
         const targetSlot = nextAutoSlotRef.current;
@@ -180,7 +217,7 @@ export default function EquipmentImageCarousel({ variant = "desktop", images = [
     return () => {
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [isAutoPlayEnabled]);
 
   return (
     <>
@@ -191,6 +228,9 @@ export default function EquipmentImageCarousel({ variant = "desktop", images = [
         return (
           <div
             key={className}
+            ref={(node) => {
+              itemRefs.current[itemIndex] = node;
+            }}
             className={className}
             title={itemTitles[itemIndex]}
             role={isCenter ? undefined : "button"}

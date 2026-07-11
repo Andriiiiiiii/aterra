@@ -102,7 +102,7 @@
   height: calc(1259.3359 * var(--figma-scale));
   opacity: 0.58;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Mask_group/земля-8_1.png");
+  background-image: url("/generated-assets/optimized/earth-mask.webp");
   background-position: 0 calc(-267.1734 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(2159.7488 * var(--figma-scale)) calc(1526.6637 * var(--figma-scale));
@@ -117,7 +117,7 @@
   height: calc(953.0638 * var(--figma-scale));
   opacity: 0.58;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Mask_group/земля-8_1.png");
+  background-image: url("/generated-assets/optimized/earth-mask.webp");
   background-position: 0 calc(-202.1964 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(1634.495 * var(--figma-scale)) calc(1155.3771 * var(--figma-scale));
@@ -132,7 +132,7 @@
   height: calc(317.2873 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Group_100/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.1266 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(500.8867 * var(--figma-scale)) calc(376.4554 * var(--figma-scale));
@@ -149,7 +149,7 @@
   height: calc(317.2873 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Group_100/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.1266 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(500.8867 * var(--figma-scale)) calc(376.4554 * var(--figma-scale));
@@ -165,7 +165,7 @@
   width: calc(375 * var(--figma-scale));
   height: calc(398 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-115.1667 * var(--figma-scale)) calc(-17 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(593.3334 * var(--figma-scale)) calc(445 * var(--figma-scale));
@@ -181,7 +181,7 @@
   width: calc(375 * var(--figma-scale));
   height: calc(398 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-115.1667 * var(--figma-scale)) calc(-17 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(593.3334 * var(--figma-scale)) calc(445 * var(--figma-scale));
@@ -3625,7 +3625,7 @@
   top: calc(7039 * var(--figma-scale));
   width: calc(605 * var(--figma-scale));
   height: calc(278 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -3638,7 +3638,7 @@
   top: calc(9874 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -4109,7 +4109,7 @@
   height: calc(665.6782 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Group_100/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.2656 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(1050.8751 * var(--figma-scale)) calc(789.8145 * var(--figma-scale));
@@ -4125,7 +4125,7 @@
   height: calc(665.6782 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment/Group_100/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.2656 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(1050.8751 * var(--figma-scale)) calc(789.8145 * var(--figma-scale));
@@ -5149,7 +5149,7 @@
   top: calc(653 * var(--figma-scale));
   width: calc(334 * var(--figma-scale));
   height: calc(349 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5164,7 +5164,7 @@
   top: calc(653 * var(--figma-scale));
   width: calc(334 * var(--figma-scale));
   height: calc(349 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -10061,7 +10061,7 @@
   top: calc(1271 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(229 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -10076,7 +10076,7 @@
   top: calc(1271 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(229 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -12988,7 +12988,7 @@
   height: calc(1080 * var(--figma-scale));
   z-index: -1;
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-18.3477 * var(--figma-scale)) calc(-26.8834 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(1561.7177 * var(--figma-scale)) calc(1171.2883 * var(--figma-scale));
@@ -13003,7 +13003,7 @@
   width: calc(1440 * var(--figma-scale));
   height: calc(1080 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-18.3477 * var(--figma-scale)) calc(-26.8834 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(1561.7177 * var(--figma-scale)) calc(1171.2883 * var(--figma-scale));
@@ -13172,7 +13172,7 @@
   top: calc(1249 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(550 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -13186,7 +13186,7 @@
   top: calc(1249 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(550 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -13200,7 +13200,7 @@
   top: calc(1534 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(265 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -13214,7 +13214,7 @@
   top: calc(1534 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(265 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment/Group_99/Group_98/Group_97/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;

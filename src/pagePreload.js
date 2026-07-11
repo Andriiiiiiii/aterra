@@ -1,14 +1,17 @@
+import { preloadAterraAndResponsiveScene } from "./generated/AterraAndResponsiveScene";
+import { preloadHomeResponsiveScene } from "./generated/HomeResponsiveScene";
+
 const loadAboutScene = () => import("./generated/AboutScene");
-const loadAterraAndResponsiveScene = () => import("./generated/AterraAndResponsiveScene");
 const loadEquipmentResponsiveScene = () => import("./generated/EquipmentResponsiveScene");
 
 const PAGE_PRELOADERS = {
   about: loadAboutScene,
   // Main/brand page (root URL, key "")
-  "": () => loadAterraAndResponsiveScene().then((module) => module.preloadAterraAndResponsiveScene?.()),
+  "": preloadAterraAndResponsiveScene,
   // Legacy aliases
-  and: () => loadAterraAndResponsiveScene().then((module) => module.preloadAterraAndResponsiveScene?.()),
-  aterra_and: () => loadAterraAndResponsiveScene().then((module) => module.preloadAterraAndResponsiveScene?.()),
+  and: preloadAterraAndResponsiveScene,
+  aterra_and: preloadAterraAndResponsiveScene,
+  services: preloadHomeResponsiveScene,
   equipment: () => loadEquipmentResponsiveScene().then((module) => module.preloadEquipmentResponsiveScene?.()),
 };
 
@@ -16,8 +19,7 @@ const preloadedPages = new Set();
 
 export function preloadPageScene(page) {
   // Normalize: "home"→"services" legacy alias; undefined/null → ""
-  const normalizedPage = page == null ? "" : (page === "home" ? "services" : page);
-  const preloaderKey = normalizedPage === "services" ? "" : normalizedPage;
+  const preloaderKey = page == null ? "" : (page === "home" ? "services" : page);
   const preloader = PAGE_PRELOADERS[preloaderKey];
 
   if (!preloader || preloadedPages.has(preloaderKey)) {

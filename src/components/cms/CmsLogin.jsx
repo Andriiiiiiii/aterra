@@ -14,7 +14,9 @@ export default function CmsLogin({ onLogin }) {
       await apiLogin(password);
       onLogin();
     } catch (err) {
-      setError(err.message === "Invalid password" ? "Неверный пароль" : "Ошибка соединения с сервером");
+      if (err.message === "Invalid password") setError("Неверный пароль");
+      else if (err.message.startsWith("Too many login attempts")) setError("Слишком много попыток. Попробуйте позже.");
+      else setError("CMS недоступна. Проверьте соединение и повторите попытку.");
     } finally {
       setLoading(false);
     }
@@ -23,11 +25,7 @@ export default function CmsLogin({ onLogin }) {
   return (
     <main className="cms-page cms-login-page">
       <form className="cms-login-form" onSubmit={handleSubmit}>
-        <p className="cms-login-form__eyebrow">Aterra</p>
         <h1 className="cms-login-form__title">CMS</h1>
-        <p className="cms-login-form__text">
-          Вход защищен серверным паролем. После авторизации вы сможете менять контент и изображения сайта.
-        </p>
         <label className="cms-field">
           <span className="cms-field__label">Пароль</span>
           <input
@@ -37,9 +35,11 @@ export default function CmsLogin({ onLogin }) {
             onChange={(e) => setPassword(e.target.value)}
             autoFocus
             autoComplete="current-password"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "cms-login-error" : undefined}
           />
         </label>
-        {error && <p className="cms-login-form__error">{error}</p>}
+        {error && <p id="cms-login-error" className="cms-login-form__error" role="alert">{error}</p>}
         <button
           className="cms-button cms-button--primary cms-login-form__submit"
           type="submit"

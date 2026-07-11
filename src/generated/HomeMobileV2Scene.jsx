@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MobileDrawerMenu from "../components/navigation/MobileDrawerMenu";
-import { navigateToBrandPage, scrollToPageBottom } from "../components/navigation/navigationUtils";
+import {
+  getButtonLikeProps,
+  navigateToBrandPage,
+  scrollToPageBottom,
+} from "../components/navigation/navigationUtils";
 import SiteHeader from "./SiteHeader";
 import { getVisibleServices, getVisibleServicesListText } from "../cms/useHomeServicesBindings";
 import { useCmsContent } from "../cms/CmsContentContext";
@@ -82,7 +86,6 @@ export default function HomeMobileV2Scene() {
   useEffect(() => {
     const raw = sessionStorage.getItem("aterra-scroll-to-service");
     if (!raw) return;
-    sessionStorage.removeItem("aterra-scroll-to-service");
     const idx = parseInt(raw, 10);
     if (!idx) return;
     const figmaTop = idx * MOBILE_SERVICE_STACK_STEP;
@@ -97,6 +100,7 @@ export default function HomeMobileV2Scene() {
       } else {
         window.scrollTo({ top: figmaTop * scale, behavior: "smooth" });
       }
+      sessionStorage.removeItem("aterra-scroll-to-service");
     };
     const id = setTimeout(applyScroll, 80);
     return () => clearTimeout(id);
@@ -126,7 +130,7 @@ export default function HomeMobileV2Scene() {
           <div
             className="figma-node node-services-slide1-frame_30-2-64"
             title={"Frame 30 (2:64)"}
-            onClick={handleContactClick}
+            {...getButtonLikeProps(handleContactClick, { label: "Связаться" })}
             style={{ cursor: "pointer" }}
           >
             <p className="figma-node node-slide1-frame_30-2-65" title={"Связаться (2:65)"}>{"Связаться"}</p>
@@ -134,7 +138,7 @@ export default function HomeMobileV2Scene() {
           <div
             className="figma-node node-services-slide1-menu-2-342"
             title={"Menu (2:342)"}
-            onClick={handleMenuOpen}
+            {...getButtonLikeProps(handleMenuOpen, { label: "Открыть меню" })}
             style={{ cursor: "pointer" }}
           >
             <div className="figma-node node-slide1-menu-vector_7-2-343" title={"Vector 7 (2:343)"} />
@@ -144,7 +148,7 @@ export default function HomeMobileV2Scene() {
           <div
             className="figma-node node-services-slide1-logo-2-66"
             title={"logo (2:66)"}
-            onClick={navigateToBrandPage}
+            {...getButtonLikeProps(navigateToBrandPage, { label: "На главную" })}
             style={{ cursor: "pointer" }}
           >
             <div className="figma-node node-slide1-logo-vector_11-2-67" title={"Vector 11 (2:67)"} />
@@ -183,7 +187,6 @@ export default function HomeMobileV2Scene() {
           goalText={visibleServices[0].goal}
           approachItems={visibleServices[0].approach}
           resultItems={visibleServices[0].results}
-          resultImage={visibleServices[0].resultImage}
           resultImageSrc={visibleServices[0].resultImageSrc}
           toolsDescription={visibleServices[0].toolsDescription}
           buttonLabel={visibleServices[0].toolsButtonLabel}
@@ -202,7 +205,6 @@ export default function HomeMobileV2Scene() {
             goalText={visibleServices[1].goal}
             approachItems={visibleServices[1].approach}
             resultItems={visibleServices[1].results}
-            resultImage={visibleServices[1].resultImage}
             resultImageSrc={visibleServices[1].resultImageSrc}
             toolsDescription={visibleServices[1].toolsDescription}
             buttonLabel={visibleServices[1].toolsButtonLabel}
@@ -222,7 +224,6 @@ export default function HomeMobileV2Scene() {
             goalText={visibleServices[2].goal}
             approachItems={visibleServices[2].approach}
             resultItems={visibleServices[2].results}
-            resultImage={visibleServices[2].resultImage}
             resultImageSrc={visibleServices[2].resultImageSrc}
             toolsDescription={visibleServices[2].toolsDescription}
             buttonLabel={visibleServices[2].toolsButtonLabel}
@@ -247,7 +248,6 @@ export default function HomeMobileV2Scene() {
               goalText={service.goal}
               approachItems={service.approach}
               resultItems={service.results}
-              resultImage={service.resultImage}
               resultImageSrc={service.resultImageSrc}
               toolsDescription={service.toolsDescription}
               buttonLabel={service.toolsButtonLabel}

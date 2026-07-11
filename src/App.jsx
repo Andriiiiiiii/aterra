@@ -1,19 +1,14 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import AppErrorBoundary from "./components/common/AppErrorBoundary";
+import DeferredBackgroundManager from "./components/common/DeferredBackgroundManager";
+import AterraAndResponsiveScene from "./generated/AterraAndResponsiveScene";
 import HomeResponsiveScene from "./generated/HomeResponsiveScene";
 import { getHashPage } from "./pageRouting";
 
 const loadAboutScene = () => import("./generated/AboutScene");
-const loadAterraAndResponsiveScene = () => import("./generated/AterraAndResponsiveScene");
 const loadEquipmentResponsiveScene = () => import("./generated/EquipmentResponsiveScene");
-const preloadAterraAndResponsiveScene = () => (
-  loadAterraAndResponsiveScene().then((module) => module.preloadAterraAndResponsiveScene())
-);
-const preloadEquipmentResponsiveScene = () => (
-  loadEquipmentResponsiveScene().then((module) => module.preloadEquipmentResponsiveScene())
-);
 
 const AboutScene = lazy(loadAboutScene);
-const AterraAndResponsiveScene = lazy(loadAterraAndResponsiveScene);
 const EquipmentResponsiveScene = lazy(loadEquipmentResponsiveScene);
 
 const PAGES = {
@@ -92,8 +87,11 @@ export default function App() {
   const Scene = PAGES[page] ?? HomeResponsiveScene;
 
   return (
-    <Suspense fallback={null}>
-      <Scene />
-    </Suspense>
+    <AppErrorBoundary>
+      <DeferredBackgroundManager />
+      <Suspense fallback={<div className="scene-fallback" role="status" aria-label="Загрузка страницы">ATERRA</div>}>
+        <Scene />
+      </Suspense>
+    </AppErrorBoundary>
   );
 }

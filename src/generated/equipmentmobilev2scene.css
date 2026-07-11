@@ -127,7 +127,7 @@
   height: calc(665.6782 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment_v2_mobile/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.2656 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(1050.8751 * var(--figma-scale)) calc(789.8145 * var(--figma-scale));
@@ -143,7 +143,7 @@
   height: calc(317.2873 * var(--figma-scale));
   opacity: 0.7;
   mix-blend-mode: hard-light;
-  background-image: url("/generated-assets/named/equipment_v2_mobile/photo_2026-04-10_12-04-50-Photoroom_1.png");
+  background-image: url("/generated-assets/optimized/project-equipment.webp");
   background-position: calc(-0.1266 * var(--figma-scale)) 0;
   background-repeat: no-repeat;
   background-size: calc(500.8867 * var(--figma-scale)) calc(376.4554 * var(--figma-scale));
@@ -378,7 +378,7 @@
   width: calc(1445 * var(--figma-scale));
   height: calc(1084 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment_v2_mobile/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-18.4114 * var(--figma-scale)) calc(-26.983 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(1567.1404 * var(--figma-scale)) calc(1175.6264 * var(--figma-scale));
@@ -393,7 +393,7 @@
   width: calc(375 * var(--figma-scale));
   height: calc(398 * var(--figma-scale));
   mix-blend-mode: overlay;
-  background-image: url("/generated-assets/named/equipment_v2_mobile/photo_2026-04-10_12-04-50_1.webp");
+  background-image: url("/generated-assets/optimized/equipment-hero.webp");
   background-position: calc(-4.778 * var(--figma-scale)) calc(-9.907 * var(--figma-scale));
   background-repeat: no-repeat;
   background-size: calc(406.6973 * var(--figma-scale)) calc(431.6414 * var(--figma-scale));
@@ -5107,7 +5107,7 @@
   top: calc(7114 * var(--figma-scale));
   width: calc(605 * var(--figma-scale));
   height: calc(278 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5120,7 +5120,7 @@
   top: calc(9973 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(197 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_127.png");
+  background-image: url("/generated-assets/optimized/contacts-background.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5879,7 +5879,7 @@
   top: calc(878 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(550 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5893,7 +5893,7 @@
   top: calc(653 * var(--figma-scale));
   width: calc(334 * var(--figma-scale));
   height: calc(349 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_177.jpg");
+  background-image: url("/generated-assets/optimized/shared-equipment-side.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -5907,7 +5907,7 @@
   top: calc(1163 * var(--figma-scale));
   width: calc(387 * var(--figma-scale));
   height: calc(265 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -5921,7 +5921,7 @@
   top: calc(1271 * var(--figma-scale));
   width: calc(335 * var(--figma-scale));
   height: calc(229 * var(--figma-scale));
-  background-image: url("/generated-assets/named/equipment_v2_mobile/Rectangle_180.png");
+  background-image: url("/generated-assets/optimized/shared-equipment-frame.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
