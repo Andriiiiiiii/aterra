@@ -27,6 +27,11 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.figma-and-mobile-page.project-scroll-pinned {
+  touch-action: none;
+  -webkit-overflow-scrolling: auto;
+}
+
 .figma-root.figma-and-mobile-root[data-figma-mode="desktop"] {
   --figma-base-width: var(--figma-desktop-base-width);
   --figma-base-height: var(--figma-desktop-base-height);

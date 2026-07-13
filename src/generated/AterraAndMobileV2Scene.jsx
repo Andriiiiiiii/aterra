@@ -98,6 +98,7 @@ const PROJECT_SCROLL_MAX_EVENT_DELTA_PX = 120;
 const PROJECT_SCROLL_CAPTURE_EPSILON = 1;
 const PROJECT_SCROLL_RELEASE_HOLD_Y = 120;
 const PROJECT_REENTRY_HEADER_CLEARANCE_PX = 12;
+const PROJECT_TOUCH_MOMENTUM_CAPTURE_MS = 2500;
 const MOBILE_POST_PROJECT_START_Y = 3805;
 const MOBILE_PROJECT_LAYOUT_COLLAPSE_Y = 998;
 
@@ -628,8 +629,15 @@ export default function AterraAndMobileV2Scene() {
     const scrollContainer = rootElement.closest(".figma-and-mobile-page") || rootElement.closest(".figma-page");
     const scrollTarget = scrollContainer || window;
     let postProjectElements = [];
+    let touchMomentumCleanupTimer = 0;
 
     const isMobileMode = () => rootElement.dataset.figmaMode === "mobile";
+
+    const setProjectScrollPinned = (isPinned) => {
+      if (scrollContainer) {
+        scrollContainer.classList.toggle("project-scroll-pinned", isPinned);
+      }
+    };
 
     const resolveScale = () => {
       const scale = Number.parseFloat(
@@ -843,6 +851,7 @@ export default function AterraAndMobileV2Scene() {
       releaseOriginScrollYRef.current = null;
       pinnedScrollYRef.current = null;
       projectExitedBottomRef.current = false;
+      setProjectScrollPinned(false);
     };
 
     const syncProjectStack = () => {
@@ -852,6 +861,7 @@ export default function AterraAndMobileV2Scene() {
       }
 
       if (lockedProgressRef.current !== null) {
+        setProjectScrollPinned(true);
         if (
           pinnedScrollYRef.current !== null
           && Math.abs(getScrollY() - pinnedScrollYRef.current) > PROJECT_SCROLL_CAPTURE_EPSILON
@@ -867,22 +877,45 @@ export default function AterraAndMobileV2Scene() {
         return;
       }
 
+      const touchState = projectTouchRef.current;
+      const touchCaptureIsActive = Boolean(
+        touchState?.eligible
+        && (
+          touchState.active
+          || (
+            touchState.momentumUntil > 0
+            && window.performance.now() <= touchState.momentumUntil
+          )
+        )
+      );
+      const crossedFromAbove = Boolean(
+        touchState?.startedBeforeProject
+        && metrics.rawProgress >= 0
+      );
+
       if (
-        projectTouchRef.current?.eligible
+        touchCaptureIsActive
+        && touchState.lastDeltaY > 0
         && !projectExitedBottomRef.current
         && metrics.rawProgress >= 0
-        && metrics.rawProgress < lastLockedPosition
+        && (metrics.rawProgress < lastLockedPosition || crossedFromAbove)
       ) {
         const pinScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
-        const capturedProgress = clamp(metrics.rawProgress, 0, lastLockedPosition);
+        const capturedProgress = crossedFromAbove
+          ? 0
+          : clamp(metrics.rawProgress, 0, lastLockedPosition);
+        touchState.startedBeforeProject = false;
+        touchState.momentumUntil = 0;
         pinnedScrollYRef.current = pinScrollY;
         lockedProgressRef.current = capturedProgress;
+        setProjectScrollPinned(true);
         scrollToY(pinScrollY);
         applyProjectStack(capturedProgress);
         return;
       }
 
       if (projectExitedBottomRef.current) {
+        setProjectScrollPinned(false);
         if (metrics.rawProgress < 0) {
           projectExitedBottomRef.current = false;
           applyProjectStack(0);
@@ -892,6 +925,7 @@ export default function AterraAndMobileV2Scene() {
         return;
       }
 
+      setProjectScrollPinned(false);
       applyProjectStack(metrics.clampedProgress);
     };
 
@@ -902,6 +936,7 @@ export default function AterraAndMobileV2Scene() {
         releaseOriginScrollYRef.current = null;
         pinnedScrollYRef.current = null;
         projectTouchRef.current = null;
+        setProjectScrollPinned(false);
         return false;
       }
 
@@ -929,6 +964,7 @@ export default function AterraAndMobileV2Scene() {
             pinnedScrollYRef.current = releaseOriginScrollYRef.current;
             scrollToY(releaseOriginScrollYRef.current);
             projectExitedBottomRef.current = false;
+            setProjectScrollPinned(true);
           }
           releaseOriginScrollYRef.current = null;
         } else {
@@ -937,6 +973,7 @@ export default function AterraAndMobileV2Scene() {
           const residualScrollY = inputDeltaY - carryScrollY;
 
           preventDefault();
+          setProjectScrollPinned(true);
           pinnedScrollYRef.current = null;
           scrollToY(getScrollY() + carryScrollY);
 
@@ -946,6 +983,7 @@ export default function AterraAndMobileV2Scene() {
             releaseCarryRef.current = 0;
             lockedProgressRef.current = null;
             releaseOriginScrollYRef.current = null;
+            setProjectScrollPinned(false);
 
             if (residualScrollY !== 0) {
               scrollToY(getScrollY() + residualScrollY);
@@ -1028,6 +1066,7 @@ export default function AterraAndMobileV2Scene() {
         lockedProgressRef.current = null;
         releaseOriginScrollYRef.current = null;
         pinnedScrollYRef.current = null;
+        setProjectScrollPinned(false);
         return false;
       }
 
@@ -1044,6 +1083,7 @@ export default function AterraAndMobileV2Scene() {
         pinnedScrollYRef.current = boundaryScrollY ?? getScrollY();
       }
       lockedProgressRef.current = nextProgress;
+      setProjectScrollPinned(true);
       applyProjectStack(nextProgress);
 
       if (leavingAnimationRange) {
@@ -1059,6 +1099,7 @@ export default function AterraAndMobileV2Scene() {
           releaseCarryRef.current = 0;
           lockedProgressRef.current = null;
           releaseOriginScrollYRef.current = null;
+          setProjectScrollPinned(false);
         }
       }
 
@@ -1078,14 +1119,24 @@ export default function AterraAndMobileV2Scene() {
         return;
       }
 
+      if (touchMomentumCleanupTimer !== 0) {
+        window.clearTimeout(touchMomentumCleanupTimer);
+        touchMomentumCleanupTimer = 0;
+      }
+
       const eventTarget = event.target;
-      const hasNativeTouchBehavior = eventTarget instanceof Element
+      const hasBlockingFormBehavior = eventTarget instanceof Element
         && eventTarget.closest(
-          ".figma-siteheader, a, button, input, textarea, select, [role='button'], .mobile-carousel__item",
+          "input, textarea, select",
         );
+      const startMetrics = getProjectAnimationMetrics();
       projectTouchRef.current = {
         lastY: event.touches[0].clientY,
-        eligible: !hasNativeTouchBehavior,
+        eligible: !hasBlockingFormBehavior,
+        active: true,
+        lastDeltaY: 0,
+        momentumUntil: 0,
+        startedBeforeProject: Boolean(startMetrics && startMetrics.rawProgress < 0),
       };
     };
 
@@ -1105,6 +1156,8 @@ export default function AterraAndMobileV2Scene() {
         return;
       }
 
+      touchState.lastDeltaY = deltaY;
+
       if (!event.cancelable) {
         touchState.lastY = nextY;
         return;
@@ -1123,7 +1176,27 @@ export default function AterraAndMobileV2Scene() {
     };
 
     const handleProjectTouchEnd = () => {
-      projectTouchRef.current = null;
+      const touchState = projectTouchRef.current;
+      if (!touchState) {
+        return;
+      }
+
+      touchState.active = false;
+      if (!touchState.eligible || touchState.lastDeltaY === 0) {
+        projectTouchRef.current = null;
+        return;
+      }
+
+      touchState.momentumUntil = window.performance.now() + PROJECT_TOUCH_MOMENTUM_CAPTURE_MS;
+      touchMomentumCleanupTimer = window.setTimeout(() => {
+        touchMomentumCleanupTimer = 0;
+        if (
+          projectTouchRef.current === touchState
+          && lockedProgressRef.current === null
+        ) {
+          projectTouchRef.current = null;
+        }
+      }, PROJECT_TOUCH_MOMENTUM_CAPTURE_MS + 100);
     };
 
     let frameId = 0;
@@ -1139,10 +1212,21 @@ export default function AterraAndMobileV2Scene() {
       });
     };
 
+    const handleProjectScroll = () => {
+      if (
+        lockedProgressRef.current !== null
+        && pinnedScrollYRef.current !== null
+        && Math.abs(getScrollY() - pinnedScrollYRef.current) > PROJECT_SCROLL_CAPTURE_EPSILON
+      ) {
+        scrollToY(pinnedScrollYRef.current);
+      }
+      scheduleApply();
+    };
+
     syncProjectStack();
     const wheelOptions = { capture: true, passive: false };
     const touchOptions = { capture: true, passive: false };
-    scrollTarget.addEventListener("scroll", scheduleApply, { passive: true });
+    scrollTarget.addEventListener("scroll", handleProjectScroll, { passive: true });
     scrollTarget.addEventListener("wheel", handleProjectWheel, wheelOptions);
     scrollTarget.addEventListener("touchstart", handleProjectTouchStart, { capture: true, passive: false });
     scrollTarget.addEventListener("touchmove", handleProjectTouchMove, touchOptions);
@@ -1164,7 +1248,7 @@ export default function AterraAndMobileV2Scene() {
       if (frameId !== 0) {
         window.cancelAnimationFrame(frameId);
       }
-      scrollTarget.removeEventListener("scroll", scheduleApply);
+      scrollTarget.removeEventListener("scroll", handleProjectScroll);
       scrollTarget.removeEventListener("wheel", handleProjectWheel, true);
       scrollTarget.removeEventListener("touchstart", handleProjectTouchStart, true);
       scrollTarget.removeEventListener("touchmove", handleProjectTouchMove, true);
@@ -1174,6 +1258,9 @@ export default function AterraAndMobileV2Scene() {
       window.removeEventListener("resize", scheduleApply);
       window.visualViewport?.removeEventListener("resize", scheduleApply);
       window.visualViewport?.removeEventListener("scroll", scheduleApply);
+      if (touchMomentumCleanupTimer !== 0) {
+        window.clearTimeout(touchMomentumCleanupTimer);
+      }
       observer?.disconnect();
       resetProjectStack();
     };
