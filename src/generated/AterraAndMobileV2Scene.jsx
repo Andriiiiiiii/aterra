@@ -98,6 +98,8 @@ const PROJECT_SCROLL_CAPTURE_EPSILON = 1;
 const PROJECT_SCROLL_RELEASE_HOLD_Y = 0;
 const PROJECT_REENTRY_HEADER_CLEARANCE_PX = 12;
 const PROJECT_TOUCH_MOMENTUM_CAPTURE_MS = 2500;
+const PROJECT_PIN_SETTLE_MIN_MS = 150;
+const PROJECT_PIN_SETTLE_MAX_MS = 240;
 const MOBILE_POST_PROJECT_START_Y = 3805;
 const MOBILE_PROJECT_LAYOUT_COLLAPSE_Y = 998;
 
@@ -667,6 +669,8 @@ export default function AterraAndMobileV2Scene() {
     let canonicalPinScrollY = null;
     let projectRenderFrameId = 0;
     let pendingProjectProgress = null;
+    let pinSettleFrameId = 0;
+    let pinSettleActive = false;
 
     const setStylePropertyIfChanged = (element, propertyName, value) => {
       if (element.style.getPropertyValue(propertyName) !== value) {
@@ -698,17 +702,20 @@ export default function AterraAndMobileV2Scene() {
       scrollContainer ? scrollContainer.scrollTop : window.scrollY
     );
 
-    const scrollToY = (top) => {
+    const scrollToY = (top, force = false) => {
       if (scrollContainer) {
         const nextTop = clamp(top, 0, Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight));
-        if (Math.abs(scrollContainer.scrollTop - nextTop) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+        if (
+          !force
+          && Math.abs(scrollContainer.scrollTop - nextTop) <= PROJECT_SCROLL_CAPTURE_EPSILON
+        ) {
           return;
         }
         scrollContainer.scrollTop = nextTop;
         return;
       }
 
-      if (Math.abs(window.scrollY - top) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+      if (!force && Math.abs(window.scrollY - top) <= PROJECT_SCROLL_CAPTURE_EPSILON) {
         return;
       }
       window.scrollTo({ top, left: window.scrollX, behavior: "auto" });
@@ -738,6 +745,49 @@ export default function AterraAndMobileV2Scene() {
       }
 
       return canonicalPinScrollY;
+    };
+
+    const cancelPinSettle = () => {
+      if (pinSettleFrameId !== 0) {
+        window.cancelAnimationFrame(pinSettleFrameId);
+        pinSettleFrameId = 0;
+      }
+      pinSettleActive = false;
+    };
+
+    const settleScrollAtProjectPin = (targetScrollY) => {
+      cancelPinSettle();
+
+      const startScrollY = getScrollY();
+      const distance = targetScrollY - startScrollY;
+      if (distance <= PROJECT_SCROLL_CAPTURE_EPSILON) {
+        scrollToY(targetScrollY, true);
+        return;
+      }
+
+      const startedAt = window.performance.now();
+      const duration = clamp(
+        PROJECT_PIN_SETTLE_MIN_MS + (Math.abs(distance) * 0.25),
+        PROJECT_PIN_SETTLE_MIN_MS,
+        PROJECT_PIN_SETTLE_MAX_MS,
+      );
+      pinSettleActive = true;
+
+      const renderSettleFrame = (timestamp) => {
+        const progress = clamp((timestamp - startedAt) / duration, 0, 1);
+        scrollToY(startScrollY + (distance * easeOutCubic(progress)));
+
+        if (progress < 1) {
+          pinSettleFrameId = window.requestAnimationFrame(renderSettleFrame);
+          return;
+        }
+
+        pinSettleFrameId = 0;
+        pinSettleActive = false;
+        scrollToY(targetScrollY, true);
+      };
+
+      pinSettleFrameId = window.requestAnimationFrame(renderSettleFrame);
     };
 
     const getProjectAnimationMetrics = () => {
@@ -897,6 +947,7 @@ export default function AterraAndMobileV2Scene() {
     };
 
     const resetProjectStack = () => {
+      cancelPinSettle();
       if (projectRenderFrameId !== 0) {
         window.cancelAnimationFrame(projectRenderFrameId);
         projectRenderFrameId = 0;
@@ -922,7 +973,38 @@ export default function AterraAndMobileV2Scene() {
       releaseOriginScrollYRef.current = null;
       pinnedScrollYRef.current = null;
       projectExitedBottomRef.current = false;
+      projectTouchRef.current = null;
+      if (touchMomentumCleanupTimer !== 0) {
+        window.clearTimeout(touchMomentumCleanupTimer);
+        touchMomentumCleanupTimer = 0;
+      }
       setProjectScrollPinned(false);
+    };
+
+    const enterProjectPin = ({ touchState = null, consumeGesture = false } = {}) => {
+      if (lockedProgressRef.current !== null || projectExitedBottomRef.current) {
+        return false;
+      }
+
+      const metrics = getProjectAnimationMetrics();
+      if (!metrics) {
+        return false;
+      }
+
+      if (touchState) {
+        touchState.captureConsumesGesture = consumeGesture;
+        touchState.startedBeforeProject = false;
+        touchState.momentumUntil = 0;
+      }
+
+      releaseCarryRef.current = 0;
+      releaseOriginScrollYRef.current = null;
+      pinnedScrollYRef.current = metrics.pinScrollY;
+      lockedProgressRef.current = 0;
+      setProjectScrollPinned(true);
+      applyProjectStack(0);
+      settleScrollAtProjectPin(metrics.pinScrollY);
+      return true;
     };
 
     const syncProjectStack = () => {
@@ -934,7 +1016,8 @@ export default function AterraAndMobileV2Scene() {
       if (lockedProgressRef.current !== null) {
         setProjectScrollPinned(true);
         if (
-          pinnedScrollYRef.current !== null
+          !pinSettleActive
+          && pinnedScrollYRef.current !== null
           && Math.abs(getScrollY() - pinnedScrollYRef.current) > PROJECT_SCROLL_CAPTURE_EPSILON
         ) {
           scrollToY(pinnedScrollYRef.current);
@@ -970,25 +1053,16 @@ export default function AterraAndMobileV2Scene() {
         && !projectExitedBottomRef.current
         && crossedFromAbove
       ) {
-        touchState.captureConsumesGesture = touchState.active;
-        touchState.startedBeforeProject = false;
-        touchState.momentumUntil = 0;
-        pinnedScrollYRef.current = metrics.pinScrollY;
-        lockedProgressRef.current = 0;
-        setProjectScrollPinned(true);
-        scrollToY(metrics.pinScrollY);
-        applyProjectStack(0);
+        enterProjectPin({
+          touchState,
+          consumeGesture: touchState.active,
+        });
         return;
       }
 
       if (projectExitedBottomRef.current) {
         setProjectScrollPinned(false);
-        if (metrics.rawProgress < -PROJECT_SCROLL_CAPTURE_EPSILON) {
-          projectExitedBottomRef.current = false;
-          applyProjectStack(0);
-        } else {
-          applyProjectStack(lastVisualSettlePosition);
-        }
+        applyProjectStack(lastVisualSettlePosition);
         return;
       }
 
@@ -1009,6 +1083,20 @@ export default function AterraAndMobileV2Scene() {
 
       if (deltaY === 0) {
         return lockedProgressRef.current !== null;
+      }
+
+      if (pinSettleActive) {
+        preventDefault();
+        return true;
+      }
+
+      if (projectExitedBottomRef.current) {
+        lockedProgressRef.current = null;
+        releaseCarryRef.current = 0;
+        releaseOriginScrollYRef.current = null;
+        pinnedScrollYRef.current = null;
+        setProjectScrollPinned(false);
+        return false;
       }
 
       const inputDeltaY = clamp(
@@ -1075,6 +1163,30 @@ export default function AterraAndMobileV2Scene() {
       const nextNaturalProgress = metrics.rawProgress + deltaProgress;
       const nextNaturalScrollProgress = metrics.rawProgress + rawNaturalScrollDelta;
 
+      const crossingTouchState = projectTouchRef.current;
+      const crossingFromAbove = lockedProgressRef.current === null
+        && scrollingDown
+        && (
+          (
+            crossingTouchState?.startedBeforeProject
+            && (metrics.rawProgress >= 0 || nextNaturalScrollProgress >= 0)
+          )
+          || (
+            !crossingTouchState
+            && metrics.rawProgress < 0
+            && nextNaturalScrollProgress >= 0
+          )
+        );
+
+      if (crossingFromAbove) {
+        preventDefault();
+        enterProjectPin({
+          touchState: crossingTouchState,
+          consumeGesture: Boolean(crossingTouchState?.active),
+        });
+        return true;
+      }
+
       let currentProgress = lockedProgressRef.current;
       let nextProgress = null;
       let boundaryScrollY = null;
@@ -1098,30 +1210,6 @@ export default function AterraAndMobileV2Scene() {
         if (!wasPostExit) {
           boundaryScrollY = metrics.pinScrollY;
         }
-      } else if (
-        scrollingDown
-        && !projectExitedBottomRef.current
-        && metrics.rawProgress < 0
-        && nextNaturalScrollProgress >= 0
-      ) {
-        currentProgress = 0;
-        const crossingTouchState = projectTouchRef.current;
-        const consumeEntryGesture = Boolean(
-          crossingTouchState?.active
-          && crossingTouchState.startedBeforeProject
-        );
-        nextProgress = consumeEntryGesture
-          ? 0
-          : clamp(
-            Math.max(nextNaturalScrollProgress, 0) * PROJECT_SCROLL_SCRUB_MULTIPLIER,
-            0,
-            lastLockedPosition,
-          );
-        if (crossingTouchState) {
-          crossingTouchState.startedBeforeProject = false;
-          crossingTouchState.captureConsumesGesture = consumeEntryGesture;
-        }
-        boundaryScrollY = metrics.pinScrollY;
       } else if (
         scrollingUp
         && metrics.rawProgress > reentryThreshold
@@ -1250,7 +1338,7 @@ export default function AterraAndMobileV2Scene() {
       if (touchState.captureConsumesGesture && lockedProgressRef.current !== null) {
         event.preventDefault();
         touchState.lastY = nextY;
-        if (pinnedScrollYRef.current !== null) {
+        if (!pinSettleActive && pinnedScrollYRef.current !== null) {
           scrollToY(pinnedScrollYRef.current);
         }
         return;
@@ -1263,7 +1351,7 @@ export default function AterraAndMobileV2Scene() {
 
       touchState.lastY = nextY;
 
-      if (handled && pinnedScrollYRef.current !== null) {
+      if (handled && !pinSettleActive && pinnedScrollYRef.current !== null) {
         scrollToY(pinnedScrollYRef.current);
       }
     };
@@ -1315,6 +1403,7 @@ export default function AterraAndMobileV2Scene() {
     const handleProjectScroll = () => {
       if (
         lockedProgressRef.current !== null
+        && !pinSettleActive
         && pinnedScrollYRef.current !== null
         && Math.abs(getScrollY() - pinnedScrollYRef.current) > PROJECT_SCROLL_CAPTURE_EPSILON
       ) {
