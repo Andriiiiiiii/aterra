@@ -93,7 +93,7 @@ const SERVICES_CRACK_SPREAD_MULTIPLIER = 0.5;
 const PROJECT_TITLE_PIN_VIEWPORT_RATIO = 0.085;
 const PROJECT_TITLE_CAPTURE_LEAD_Y = 14;
 const PROJECT_STACK_VISIBLE_GAP_Y = 12;
-const PROJECT_SCROLL_SCRUB_MULTIPLIER = 1.85;
+const PROJECT_SCROLL_SCRUB_MULTIPLIER = 2.1;
 const PROJECT_SCROLL_MAX_EVENT_DELTA_PX = 160;
 const PROJECT_SCROLL_CAPTURE_EPSILON = 1;
 const PROJECT_SCROLL_RELEASE_HOLD_Y = 0;
@@ -946,13 +946,10 @@ export default function AterraAndMobileV2Scene() {
         && (metrics.rawProgress < lastLockedPosition || crossedFromAbove)
       ) {
         const pinScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
-        const momentumCaptureProgress = (
-          Math.min(Math.abs(touchState.lastDeltaY), PROJECT_SCROLL_MAX_EVENT_DELTA_PX)
-          / metrics.scale
-        ) * PROJECT_SCROLL_SCRUB_MULTIPLIER;
         const capturedProgress = crossedFromAbove
-          ? clamp(momentumCaptureProgress, 0, lastLockedPosition)
+          ? 0
           : clamp(metrics.rawProgress, 0, lastLockedPosition);
+        touchState.captureConsumesGesture = crossedFromAbove && touchState.active;
         touchState.startedBeforeProject = false;
         touchState.momentumUntil = 0;
         pinnedScrollYRef.current = pinScrollY;
@@ -965,7 +962,7 @@ export default function AterraAndMobileV2Scene() {
 
       if (projectExitedBottomRef.current) {
         setProjectScrollPinned(false);
-        if (metrics.rawProgress < 0) {
+        if (metrics.rawProgress < -PROJECT_SCROLL_CAPTURE_EPSILON) {
           projectExitedBottomRef.current = false;
           applyProjectStack(0);
         } else {
@@ -1080,17 +1077,33 @@ export default function AterraAndMobileV2Scene() {
         if (!wasPostExit) {
           boundaryScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
         }
-      } else if (scrollingDown && metrics.rawProgress < 0 && nextNaturalScrollProgress >= 0) {
+      } else if (
+        scrollingDown
+        && !projectExitedBottomRef.current
+        && metrics.rawProgress < 0
+        && nextNaturalScrollProgress >= 0
+      ) {
         currentProgress = 0;
+        const crossingTouchState = projectTouchRef.current;
+        const consumeEntryGesture = Boolean(
+          crossingTouchState?.active
+          && crossingTouchState.startedBeforeProject
+        );
         const capturedOvershoot = Math.min(
           Math.max(nextNaturalScrollProgress, 0),
           Math.abs(naturalScrollDelta),
         );
-        nextProgress = clamp(
-          capturedOvershoot * PROJECT_SCROLL_SCRUB_MULTIPLIER,
-          0,
-          lastLockedPosition,
-        );
+        nextProgress = consumeEntryGesture
+          ? 0
+          : clamp(
+            capturedOvershoot * PROJECT_SCROLL_SCRUB_MULTIPLIER,
+            0,
+            lastLockedPosition,
+          );
+        if (crossingTouchState) {
+          crossingTouchState.startedBeforeProject = false;
+          crossingTouchState.captureConsumesGesture = consumeEntryGesture;
+        }
         boundaryScrollY = getScrollY() + ((0 - metrics.rawProgress) * metrics.scale);
       } else if (
         scrollingUp
@@ -1190,6 +1203,7 @@ export default function AterraAndMobileV2Scene() {
         lastDeltaY: 0,
         momentumUntil: 0,
         startedBeforeProject: Boolean(startMetrics && startMetrics.rawProgress < 0),
+        captureConsumesGesture: false,
       };
     };
 
@@ -1213,6 +1227,15 @@ export default function AterraAndMobileV2Scene() {
 
       if (!event.cancelable) {
         touchState.lastY = nextY;
+        return;
+      }
+
+      if (touchState.captureConsumesGesture && lockedProgressRef.current !== null) {
+        event.preventDefault();
+        touchState.lastY = nextY;
+        if (pinnedScrollYRef.current !== null) {
+          scrollToY(pinnedScrollYRef.current);
+        }
         return;
       }
 
