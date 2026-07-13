@@ -4608,6 +4608,7 @@
   --project-base-shift-y: -157;
   --project-z-index: 3;
   --project-clip-bottom: 2295.5;
+  --project-background-shift-y: -50;
 }
 
 .figma-root.figma-and-mobile-root[data-figma-mode="mobile"] .perspective-project__background {
