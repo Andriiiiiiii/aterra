@@ -4462,10 +4462,10 @@
   top: calc(2977 * var(--figma-scale));
   width: calc(731 * var(--figma-scale));
   height: calc(305 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main/Rectangle_120.webp");
-  background-position: 0 calc(-385.804 * var(--figma-scale));
+  background-image: url("/generated-assets/optimized/perspective-project-1.webp");
+  background-position: center;
   background-repeat: no-repeat;
-  background-size: calc(731 * var(--figma-scale)) calc(974.6667 * var(--figma-scale));
+  background-size: cover;
   filter: contrast(1.12) brightness(0.88);
 }
 
@@ -4476,10 +4476,10 @@
   top: calc(2994 * var(--figma-scale));
   width: calc(334 * var(--figma-scale));
   height: calc(139 * var(--figma-scale));
-  background-image: url("/generated-assets/named/main/Rectangle_120.webp");
-  background-position: 0 calc(-175.8254 * var(--figma-scale));
+  background-image: url("/generated-assets/optimized/perspective-project-1.webp");
+  background-position: center;
   background-repeat: no-repeat;
-  background-size: calc(334 * var(--figma-scale)) calc(444.1924 * var(--figma-scale));
+  background-size: cover;
   filter: contrast(1.12) brightness(0.88);
 }
 

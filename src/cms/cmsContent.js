@@ -58,7 +58,7 @@ const DEFAULT_PARTNER_PATHS = [
 ];
 
 const DEFAULT_PROJECT_IMAGE_SRCS = [
-  "/generated-assets/named/main/Rectangle_120.webp",
+  "/generated-assets/optimized/perspective-project-1.webp",
   "/generated-assets/named/main/Rectangle_121.webp",
   "/generated-assets/named/main/Rectangle_121.webp",
 ];
@@ -77,6 +77,9 @@ function ensureString(value, fallback = "") {
 function normalizeImageSource(value) {
   const src = ensureString(value);
   if (!src || src.startsWith("/cms-uploads/")) return src;
+  if (src.endsWith("Rectangle_120.webp")) {
+    return "/generated-assets/optimized/perspective-project-1.webp";
+  }
   if (src.endsWith("photo_2026-04-10_12-04-50-Photoroom_1.png")) {
     return "/generated-assets/optimized/project-equipment.webp";
   }

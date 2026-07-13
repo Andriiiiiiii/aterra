@@ -285,6 +285,7 @@ export default function AterraAndMobileV2Scene() {
         }
 
         [projectElement, ...projectElement.querySelectorAll("*")].forEach((element) => {
+          element.classList.add("figma-background-ready");
           const backgroundImage = window.getComputedStyle(element).backgroundImage;
           for (const match of backgroundImage.matchAll(/url\(["']?(.*?)["']?\)/g)) {
             if (match[1]) {

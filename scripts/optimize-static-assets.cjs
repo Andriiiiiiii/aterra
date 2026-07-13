@@ -14,6 +14,13 @@ const JOBS = [
     quality: 86,
   },
   {
+    input: "public/generated-assets/named/main/Rectangle_120.webp",
+    output: "perspective-project-1.webp",
+    extract: { left: 0, top: 1594, width: 3024, height: 1260 },
+    resize: { width: 1462, withoutEnlargement: true },
+    quality: 86,
+  },
+  {
     input: "public/generated-assets/named/main/Mask_group/земля-8_1.png",
     output: "earth-mask.webp",
     quality: 86,
@@ -94,8 +101,11 @@ async function optimize(job) {
   const outputPath = path.join(OUTPUT_DIR, job.output);
   const inputStats = fs.statSync(inputPath);
 
-  await sharp(inputPath, { failOn: "error", limitInputPixels: 50_000_000 })
-    .webp({
+  let pipeline = sharp(inputPath, { failOn: "error", limitInputPixels: 50_000_000 });
+  if (job.extract) pipeline = pipeline.extract(job.extract);
+  if (job.resize) pipeline = pipeline.resize(job.resize);
+
+  await pipeline.webp({
       quality: job.quality,
       alphaQuality: 100,
       effort: 6,
