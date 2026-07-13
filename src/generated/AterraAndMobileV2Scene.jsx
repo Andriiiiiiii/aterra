@@ -93,10 +93,10 @@ const SERVICES_CRACK_SPREAD_MULTIPLIER = 0.5;
 const PROJECT_TITLE_PIN_VIEWPORT_RATIO = 0.085;
 const PROJECT_TITLE_CAPTURE_LEAD_Y = 14;
 const PROJECT_STACK_VISIBLE_GAP_Y = 12;
-const PROJECT_SCROLL_SCRUB_MULTIPLIER = 0.65;
-const PROJECT_SCROLL_MAX_EVENT_DELTA_PX = 120;
+const PROJECT_SCROLL_SCRUB_MULTIPLIER = 1.85;
+const PROJECT_SCROLL_MAX_EVENT_DELTA_PX = 160;
 const PROJECT_SCROLL_CAPTURE_EPSILON = 1;
-const PROJECT_SCROLL_RELEASE_HOLD_Y = 120;
+const PROJECT_SCROLL_RELEASE_HOLD_Y = 0;
 const PROJECT_REENTRY_HEADER_CLEARANCE_PX = 12;
 const PROJECT_TOUCH_MOMENTUM_CAPTURE_MS = 2500;
 const MOBILE_POST_PROJECT_START_Y = 3805;
@@ -239,7 +239,6 @@ export default function AterraAndMobileV2Scene() {
   const crackRefs = useRef([]);
   const projectTitleRef = useRef(null);
   const projectRefs = useRef([]);
-  const photoRefs = useRef([]);
   const lockedProgressRef = useRef(null);
   const releaseCarryRef = useRef(0);
   const releaseOriginScrollYRef = useRef(null);
@@ -274,6 +273,41 @@ export default function AterraAndMobileV2Scene() {
     mode: "mobile",
     baseSpeedPxPerSecond: 60,
   });
+
+  useEffect(() => {
+    const preloadedImages = [];
+    const preloadFrame = window.requestAnimationFrame(() => {
+      const backgroundUrls = new Set();
+
+      projectRefs.current.forEach((projectElement) => {
+        if (!projectElement) {
+          return;
+        }
+
+        [projectElement, ...projectElement.querySelectorAll("*")].forEach((element) => {
+          const backgroundImage = window.getComputedStyle(element).backgroundImage;
+          for (const match of backgroundImage.matchAll(/url\(["']?(.*?)["']?\)/g)) {
+            if (match[1]) {
+              backgroundUrls.add(match[1]);
+            }
+          }
+        });
+      });
+
+      backgroundUrls.forEach((source) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = source;
+        preloadedImages.push(image);
+        image.decode?.().catch(() => {});
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(preloadFrame);
+      preloadedImages.length = 0;
+    };
+  }, [projects]);
 
   useEffect(() => {
     if (vacancies.length === 0 && activeVacancyIndex !== 0) {
@@ -629,6 +663,13 @@ export default function AterraAndMobileV2Scene() {
     const scrollContainer = rootElement.closest(".figma-and-mobile-page") || rootElement.closest(".figma-page");
     const scrollTarget = scrollContainer || window;
     let postProjectElements = [];
+    let postProjectLayoutApplied = false;
+
+    const setStylePropertyIfChanged = (element, propertyName, value) => {
+      if (element.style.getPropertyValue(propertyName) !== value) {
+        element.style.setProperty(propertyName, value);
+      }
+    };
     let touchMomentumCleanupTimer = 0;
 
     const isMobileMode = () => rootElement.dataset.figmaMode === "mobile";
@@ -760,6 +801,10 @@ export default function AterraAndMobileV2Scene() {
     };
 
     const applyStaticPostProjectLayout = () => {
+      if (postProjectLayoutApplied) {
+        return;
+      }
+
       rootElement.style.setProperty(
         "--post-project-collapse-y",
         MOBILE_PROJECT_LAYOUT_COLLAPSE_Y.toFixed(4),
@@ -768,6 +813,7 @@ export default function AterraAndMobileV2Scene() {
         "--post-project-offset-y",
         (-MOBILE_PROJECT_LAYOUT_COLLAPSE_Y).toFixed(4),
       );
+      postProjectLayoutApplied = true;
     };
 
     const getProjectReentryThreshold = (projectMetrics) => {
@@ -798,7 +844,6 @@ export default function AterraAndMobileV2Scene() {
       applyStaticPostProjectLayout();
 
       projectRefs.current.forEach((projectElement, projectIndex) => {
-        const photoElement = photoRefs.current[projectIndex];
         if (!projectElement) {
           return;
         }
@@ -817,14 +862,16 @@ export default function AterraAndMobileV2Scene() {
           activationAmount = thirdPhaseProgress;
         }
 
-        projectElement.style.setProperty("--project-shift-y", `${shiftY.toFixed(4)}`);
-        projectElement.style.setProperty("--project-background-shift-y", "0");
-        projectElement.style.setProperty("--project-active", activationAmount.toFixed(4));
-        projectElement.style.setProperty("--project-z-index", `${projectIndex + 1}`);
-
-        if (photoElement) {
-          photoElement.style.filter = `contrast(1.12) brightness(0.88) grayscale(${(1 - activationAmount).toFixed(4)})`;
-        }
+        setStylePropertyIfChanged(
+          projectElement,
+          "--project-shift-y",
+          shiftY.toFixed(4),
+        );
+        setStylePropertyIfChanged(
+          projectElement,
+          "--project-active",
+          activationAmount.toFixed(4),
+        );
       });
     };
 
@@ -836,14 +883,11 @@ export default function AterraAndMobileV2Scene() {
         element.style.removeProperty("--project-active");
         element.style.removeProperty("--project-z-index");
       });
-      photoRefs.current.forEach((element) => {
-        if (!element) return;
-        element.style.filter = "";
-      });
       postProjectElements.forEach((element) => {
         element.classList.remove("post-project-layout-offset");
       });
       postProjectElements = [];
+      postProjectLayoutApplied = false;
       rootElement.style.removeProperty("--post-project-collapse-y");
       rootElement.style.removeProperty("--post-project-offset-y");
       lockedProgressRef.current = null;
@@ -901,8 +945,12 @@ export default function AterraAndMobileV2Scene() {
         && (metrics.rawProgress < lastLockedPosition || crossedFromAbove)
       ) {
         const pinScrollY = getScrollY() - (metrics.rawProgress * metrics.scale);
+        const momentumCaptureProgress = (
+          Math.min(Math.abs(touchState.lastDeltaY), PROJECT_SCROLL_MAX_EVENT_DELTA_PX)
+          / metrics.scale
+        ) * PROJECT_SCROLL_SCRUB_MULTIPLIER;
         const capturedProgress = crossedFromAbove
-          ? 0
+          ? clamp(momentumCaptureProgress, 0, lastLockedPosition)
           : clamp(metrics.rawProgress, 0, lastLockedPosition);
         touchState.startedBeforeProject = false;
         touchState.momentumUntil = 0;
@@ -1016,6 +1064,7 @@ export default function AterraAndMobileV2Scene() {
         nextProgress = clamp(currentProgress + deltaProgress, 0, lastLockedPosition);
       } else if (
         (scrollingDown
+          && !projectExitedBottomRef.current
           && metrics.rawProgress >= 0
           && metrics.rawProgress < (lastLockedPosition - PROJECT_SCROLL_CAPTURE_EPSILON))
         || (scrollingUp
@@ -1091,7 +1140,10 @@ export default function AterraAndMobileV2Scene() {
         const releaseBaseProgress = boundaryScrollY !== null && currentProgress !== null
           ? currentProgress
           : metrics.rawProgress;
-        releaseCarryRef.current = (nextProgress - releaseBaseProgress) * metrics.scale;
+        const rawReleaseCarry = (nextProgress - releaseBaseProgress) * metrics.scale;
+        const maxReleaseCarry = PROJECT_SCROLL_RELEASE_HOLD_Y * metrics.scale;
+        releaseCarryRef.current = Math.sign(rawReleaseCarry)
+          * Math.min(Math.abs(rawReleaseCarry), maxReleaseCarry);
         releaseOriginScrollYRef.current = pinnedScrollYRef.current ?? getScrollY();
         pinnedScrollYRef.current = null;
 
@@ -1383,7 +1435,6 @@ export default function AterraAndMobileV2Scene() {
             photoNode={project.photoNode}
             photoStyle={project.photoStyle}
             projectRef={(node) => { projectRefs.current[projectIndex] = node; }}
-            photoRef={(node) => { photoRefs.current[projectIndex] = node; }}
           />
         ))}
         <div
